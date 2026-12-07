@@ -37,7 +37,7 @@ def _standardize(X: np.ndarray) -> np.ndarray:
     """Column z-score; keeps skew/kurtosis, fixes coefficient scale."""
     sd = X.std(axis=0)
     sd = np.where(sd > 1e-12, sd, 1.0)
-    return (X - X.mean(axis=0)) / sd
+    return np.asarray((X - X.mean(axis=0)) / sd, dtype=np.float64)
 
 
 def _synthetic_covariates(n: int, seed: int) -> np.ndarray:

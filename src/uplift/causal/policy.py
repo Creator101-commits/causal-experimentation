@@ -30,8 +30,8 @@ def aipw_policy_value_with_se(
     av = np.asarray(actions).ravel().astype(np.float64)
     mu0v = np.asarray(mu0, dtype=np.float64).ravel()
     mu1v = np.asarray(mu1, dtype=np.float64).ravel()
-    if np.isscalar(propensity):
-        ev = np.full(len(yv), float(propensity))
+    if np.ndim(propensity) == 0:
+        ev = np.full(len(yv), float(np.asarray(propensity, dtype=np.float64).item()))
     else:
         ev = np.asarray(propensity, dtype=np.float64).ravel()
     ev = np.clip(ev, 1e-3, 1 - 1e-3)
