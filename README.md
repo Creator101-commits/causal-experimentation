@@ -4,8 +4,8 @@
 
 Does a marketing treatment actually cause conversions, how much faster
 can variance reduction detect it, and which customers should be treated
-once treatment has a cost? This project expands the Criteo Uplift
-randomized benchmark into a causal inference and experimentation platform:
+once treatment has a cost? This project builds a causal inference and
+experimentation platform benchmarked on the Criteo Uplift randomized trial:
 power analysis, SRM and balance diagnostics, sequential testing, CUPED
 and ML-adjusted CUPAC variance reduction, S/T/X/R meta-learners, EconML
 Double Machine Learning and Causal Forests, DoWhy DAG refutation,

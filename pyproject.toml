@@ -1,7 +1,7 @@
 [project]
-name = "experimentation-uplift-modeling"
+name = "causal-experimentation"
 version = "0.2.0"
-description = "A reproducible Python study of randomized experiments, uplift models, and treatment policies."
+description = "Causal inference and experimentation platform with CUPED/CUPAC, EconML, DoWhy refutation, and doubly robust policies."
 readme = "README.md"
 license = { file = "LICENSE" }
 authors = [{ name = "Sreeharsha Kannegundla" }]

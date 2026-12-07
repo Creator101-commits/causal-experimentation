@@ -64,6 +64,57 @@ wheels = [
 ]
 
 [[package]]
+name = "causal-experimentation"
+version = "0.2.0"
+source = { editable = "." }
+dependencies = [
+    { name = "dowhy" },
+    { name = "econml" },
+    { name = "lightgbm" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "scikit-learn" },
+    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
+    { name = "statsmodels" },
+    { name = "typer" },
+    { name = "xgboost" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "dowhy", specifier = ">=0.11.1" },
+    { name = "econml", specifier = ">=0.15.1" },
+    { name = "lightgbm", specifier = ">=4.6" },
+    { name = "numpy", specifier = ">=2.1" },
+    { name = "pandas", specifier = ">=2.2" },
+    { name = "pyarrow", specifier = ">=17.0" },
+    { name = "scikit-learn", specifier = ">=1.5" },
+    { name = "scipy", specifier = ">=1.14" },
+    { name = "statsmodels", specifier = ">=0.14" },
+    { name = "typer", specifier = ">=0.12" },
+    { name = "xgboost", specifier = ">=2.1" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.11" },
+    { name = "pytest", specifier = ">=8.3" },
+    { name = "pytest-cov", specifier = ">=5.0" },
+    { name = "ruff", specifier = ">=0.6" },
+]
+
+[[package]]
 name = "causal-learn"
 version = "0.1.4.8"
 source = { registry = "https://pypi.org/simple" }
@@ -359,57 +410,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/1d/95/e24bfeea020bd4fc651a709de39c3710ff3054fa83c344c4ec2b52d27d0e/econml-0.17.1-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:2ac367c969cfb8a3e553b66326878a82fc899065d236f9ede5ce77466014561d", size = 2511145, upload-time = "2026-11-18T20:15:22.936Z" },
     { url = "https://files.pythonhosted.org/packages/85/dc/206aa6c9f8c86535ec98e537685dc1e2ca03fbca0eccb58ac1ad20d92c3f/econml-0.17.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5b13466093cbc595a85ae0e18e4ce0fe1f1d0dba72fed8b4fcd631f4768976e0", size = 5892637, upload-time = "2026-11-18T20:15:25.364Z" },
     { url = "https://files.pythonhosted.org/packages/fc/1e/067e26e05795dd0b1b0ad82691c30fcbe50e30168db7ecd1ef5139b3c58e/econml-0.17.1-cp313-cp313-win_amd64.whl", hash = "sha256:d07f618bc3a2c8ff2a1373cdb74cc2f1f29a4f16513a28c2ccacb0922f5cdceb", size = 2410551, upload-time = "2026-11-18T20:15:27.584Z" },
-]
-
-[[package]]
-name = "experimentation-uplift-modeling"
-version = "0.2.0"
-source = { editable = "." }
-dependencies = [
-    { name = "dowhy" },
-    { name = "econml" },
-    { name = "lightgbm" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
-    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
-    { name = "pandas" },
-    { name = "pyarrow" },
-    { name = "scikit-learn" },
-    { name = "scipy", version = "1.15.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
-    { name = "statsmodels" },
-    { name = "typer" },
-    { name = "xgboost" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "dowhy", specifier = ">=0.11.1" },
-    { name = "econml", specifier = ">=0.15.1" },
-    { name = "lightgbm", specifier = ">=4.6" },
-    { name = "numpy", specifier = ">=2.1" },
-    { name = "pandas", specifier = ">=2.2" },
-    { name = "pyarrow", specifier = ">=17.0" },
-    { name = "scikit-learn", specifier = ">=1.5" },
-    { name = "scipy", specifier = ">=1.14" },
-    { name = "statsmodels", specifier = ">=0.14" },
-    { name = "typer", specifier = ">=0.12" },
-    { name = "xgboost", specifier = ">=2.1" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "mypy", specifier = ">=1.11" },
-    { name = "pytest", specifier = ">=8.3" },
-    { name = "pytest-cov", specifier = ">=5.0" },
-    { name = "ruff", specifier = ">=0.6" },
 ]
 
 [[package]]
