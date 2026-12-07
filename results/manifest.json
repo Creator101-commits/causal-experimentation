@@ -1,0 +1,33 @@
+{
+  "git_sha": "f4b6ca390cef3e3acd2bd82ec99c28d585c6d3d64cde9f28228e5ef07328dc73",
+  "protocol": "causal-platform-v2",
+  "protocol_version": "uplift-benchmark-v1",
+  "analysis_plan_sha256": "f174b5bf56827572c05a2de489fc47fb4093983af079aa954487cf8b7ef18500",
+  "card_write_epoch": 1796613011819701109,
+  "first_test_read_epoch": 1796613012518962282,
+  "ordering_ok": true,
+  "known_propensity": 0.8500001490267658,
+  "timings": {
+    "load_seconds": 2.0241756439208984,
+    "validation_seconds": 1652.7261197566986,
+    "ab_report_seconds": 0.699256420135498,
+    "test_eval_seconds": 4426.974662065506,
+    "bootstrap_seconds": 2826.5447890758514,
+    "v2_seconds": 445.09063959121704
+  },
+  "total_seconds": 9606.206145524979,
+  "v2": true,
+  "v2_fit_rows": {
+    "x_learner": 500000,
+    "r_learner": 500000,
+    "linear_dml": 500000,
+    "nonparam_dml": 500000,
+    "causal_forest_dml": 250001
+  },
+  "partition_sizes": {
+    "train": 8387755,
+    "validation": 2795919,
+    "test": 2795918
+  },
+  "xgboost_device": "cuda"
+}

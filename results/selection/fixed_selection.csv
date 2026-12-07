@@ -1,0 +1,8 @@
+name,family,val_auuc
+treat_none,baseline,0.0005754189485723129
+treat_all,baseline,0.0005754189485723129
+random,baseline,0.0005953536856238468
+outcome_only,baseline,0.0010283212226132132
+s_learner_logistic,s_logistic,0.0010281808187027534
+t_learner_logistic,t_logistic,0.0010322705486393705
+dr_logistic,dr_logistic,0.0010333873538074909

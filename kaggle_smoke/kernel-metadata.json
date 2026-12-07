@@ -1,0 +1,14 @@
+{
+  "id": "sreeharshak101/causal-inference-platform-smoke",
+  "title": "Causal Inference Platform Smoke",
+  "code_file": "run_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "false",
+  "enable_tpu": "false",
+  "enable_internet": "true",
+  "dataset_sources": ["sreeharshak101/causal-inference-platform-src"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

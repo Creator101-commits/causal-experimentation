@@ -1,0 +1,157 @@
+{
+  "protocol": "causal-platform-v2",
+  "backdoor_identification": {
+    "estimand_type": "EstimandType.NONPARAMETRIC_ATE",
+    "backdoor_variables": [
+      "f1",
+      "f10",
+      "f4",
+      "f7",
+      "f5",
+      "f9",
+      "f2",
+      "f0",
+      "f6",
+      "f8",
+      "f3",
+      "f11"
+    ],
+    "n_backdoor": 12,
+    "backdoor_subset_of_pretreatment": true,
+    "contains_post_treatment": [],
+    "all_pre_treatment_cols": [
+      "f0",
+      "f1",
+      "f10",
+      "f11",
+      "f2",
+      "f3",
+      "f4",
+      "f5",
+      "f6",
+      "f7",
+      "f8",
+      "f9"
+    ],
+    "identifiable": true
+  },
+  "collider_demo": {
+    "ate_clean_backdoor": 1.1733718015243254e-05,
+    "ate_biased_with_colliders": -0.0005101944217031282,
+    "ate_naive_diff_in_means": -6.224151192993268e-05,
+    "collider_bias": -0.0005219281397183715,
+    "abs_collider_bias": 0.0005219281397183715,
+    "post_treatment_cols_used": [
+      "visit",
+      "exposure"
+    ],
+    "note": "Synthetic collider proxies illustrate post-treatment conditioning bias."
+  },
+  "refutations": {
+    "ate": 1.1733718015203166e-05,
+    "refuters": {
+      "placebo": {
+        "estimated_effect": 1.1733718015203166e-05,
+        "new_effect": 5.756728626647102e-05,
+        "p_value": 0.94
+      },
+      "random_common_cause": {
+        "estimated_effect": 1.1733718015203166e-05,
+        "new_effect": 1.0765281496618542e-05,
+        "p_value": 0.4514501226369796
+      },
+      "data_subset": {
+        "estimated_effect": 1.1733718015203166e-05,
+        "new_effect": 0.0001812306646065735,
+        "p_value": 0.31777839201000074
+      }
+    },
+    "seed": 0,
+    "n_sims": 25
+  },
+  "cinelli_hazlett": {
+    "ate": 1.1733718015203166e-05,
+    "se": 0.0010657909205008668,
+    "df_resid": 19986,
+    "robustness_value_rv_q1": 3.9729128817383794e-05,
+    "contour": [
+      {
+        "r2_treatment": 0.0,
+        "r2_outcome_zero": 0.0
+      },
+      {
+        "r2_treatment": 0.05,
+        "r2_outcome_zero": 2.999205202458268e-08
+      },
+      {
+        "r2_treatment": 0.1,
+        "r2_outcome_zero": 1.42067617095865e-08
+      },
+      {
+        "r2_treatment": 0.15000000000000002,
+        "r2_outcome_zero": 8.944998160509816e-09
+      },
+      {
+        "r2_treatment": 0.2,
+        "r2_outcome_zero": 6.314116365206859e-09
+      },
+      {
+        "r2_treatment": 0.25,
+        "r2_outcome_zero": 4.735587281380407e-09
+      },
+      {
+        "r2_treatment": 0.30000000000000004,
+        "r2_outcome_zero": 3.683234556060822e-09
+      },
+      {
+        "r2_treatment": 0.35000000000000003,
+        "r2_outcome_zero": 2.931554036619348e-09
+      },
+      {
+        "r2_treatment": 0.4,
+        "r2_outcome_zero": 2.36779364629665e-09
+      },
+      {
+        "r2_treatment": 0.45,
+        "r2_outcome_zero": 1.9293133422728663e-09
+      },
+      {
+        "r2_treatment": 0.5,
+        "r2_outcome_zero": 1.5785290987769773e-09
+      },
+      {
+        "r2_treatment": 0.55,
+        "r2_outcome_zero": 1.2915238084609278e-09
+      },
+      {
+        "r2_treatment": 0.6000000000000001,
+        "r2_outcome_zero": 1.0523527330717077e-09
+      },
+      {
+        "r2_treatment": 0.65,
+        "r2_outcome_zero": 8.499772076530094e-10
+      },
+      {
+        "r2_treatment": 0.7000000000000001,
+        "r2_outcome_zero": 6.76512471514644e-10
+      },
+      {
+        "r2_treatment": 0.75,
+        "r2_outcome_zero": 5.261763668127155e-10
+      },
+      {
+        "r2_treatment": 0.8,
+        "r2_outcome_zero": 3.9463227516144814e-10
+      },
+      {
+        "r2_treatment": 0.8500000000000001,
+        "r2_outcome_zero": 2.785639589698251e-10
+      },
+      {
+        "r2_treatment": 0.9,
+        "r2_outcome_zero": 1.7539212233242993e-10
+      }
+    ],
+    "partial_r2_f_scale": 3.841924144788567
+  }
+}

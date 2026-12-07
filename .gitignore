@@ -1,0 +1,41 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Env
+.env
+.env.local
+
+# Node / Bun
+node_modules/
+bun.lockb
+dist/
+build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Data & Artifacts
+data/raw/
+data/processed/
+artifacts/
+mlruns/
+
+# Kaggle
+kaggle/dataset-metadata.json
+
+# Logs
+*.log
