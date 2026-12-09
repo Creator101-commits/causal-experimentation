@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
 
-from uplift.models.base import BaseUpliftLearner
+from uplift.models.base import BaseUpliftLearner, fit_binary_model, positive_probability
 
 
 def _default_clf(seed: int = 0) -> Any:
@@ -27,6 +27,7 @@ class _EconMLBase(BaseUpliftLearner):
         self.random_state = random_state
         self.n_splits = n_splits
         self.model_: Any = None
+        self._mu0_model: Any = None
         self.feature_importances_: np.ndarray | None = None
 
     def _build(self, X: np.ndarray) -> Any:  # pragma: no cover - overridden
@@ -47,6 +48,16 @@ class _EconMLBase(BaseUpliftLearner):
         model = self._build(X32)
         model.fit(yf, Wf, X=X32, W=None)
         self.model_ = model
+
+        # Fit calibrated baseline control outcome model mu0(X) = E[Y(0) | X]
+        # so predict_outcomes returns valid probabilities (mu0, mu0 + tau)
+        # rather than uncalibrated (-0.5*tau, +0.5*tau).
+        ctrl = W_arr == 0
+        self._mu0_model = fit_binary_model(
+            _default_clf(self.random_state),
+            X_arr[ctrl],
+            y_arr[ctrl],
+        )
         self._extract_feature_importances()
         self.is_fitted_ = True
         return self
@@ -82,17 +93,19 @@ class _EconMLBase(BaseUpliftLearner):
     def predict_outcomes(
         self, X: np.ndarray | pd.DataFrame
     ) -> tuple[np.ndarray, np.ndarray]:
-        # DML models estimate CATE, not potential outcomes; provide a
-        # symmetric baseline consistent with predict_uplift for metrics.
+        """Return calibrated ``(clip(mu0, eps, 1-eps), clip(mu0 + tau, eps, 1-eps))``."""
         self._check_is_fitted()
         X_arr, _, _ = self._prepare_inputs(X)
         tau = self.predict_uplift(X_arr)
-        base = 0.0
-        return base - 0.5 * tau, base + 0.5 * tau
+        mu0_raw = positive_probability(self._mu0_model, X_arr)
+        eps = 1e-6
+        mu0 = np.clip(mu0_raw, eps, 1.0 - eps)
+        mu1 = np.clip(mu0 + tau, eps, 1.0 - eps)
+        return np.asarray(mu0, dtype=np.float64), np.asarray(mu1, dtype=np.float64)
 
 
 class LinearDMLModel(_EconMLBase):
-    """EconML LinearDML with linear nuisance models."""
+    """EconML LinearDML with gradient-boosted nuisance models."""
 
     def _build(self, X: np.ndarray) -> Any:
         from econml.dml import LinearDML

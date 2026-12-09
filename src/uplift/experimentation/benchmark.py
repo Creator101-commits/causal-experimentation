@@ -389,18 +389,15 @@ def run_benchmark(
     t_start = time.time()
     timings: dict[str, float] = {}
 
-    # ---- Load partitions -------------------------------------------------
+    # ---- Load train + validation ONLY (NEVER read test.parquet before freeze)
     t0 = time.time()
     X_tr, W_tr, y_tr = _load_partition(data_dir / "train.parquet")
     X_va, W_va, y_va = _load_partition(data_dir / "validation.parquet")
-    X_te, W_te, y_te = _load_partition(data_dir / "test.parquet")
     if max_train is not None:
         X_tr, W_tr, y_tr = _stratified_cap(X_tr, W_tr, y_tr, max_train, seed=42)
     if max_val is not None:
         X_va, W_va, y_va = _stratified_cap(X_va, W_va, y_va, max_val, seed=43)
-    if max_test is not None:
-        X_te, W_te, y_te = _stratified_cap(X_te, W_te, y_te, max_test, seed=44)
-    timings["load_seconds"] = time.time() - t0
+    timings["load_train_val_seconds"] = time.time() - t0
 
     data_manifest = json.loads((data_dir / "manifest.json").read_text())
     propensity = float(data_manifest["known_propensity"])
@@ -429,41 +426,10 @@ def run_benchmark(
         )
     pd.DataFrame(fixed_rows).to_csv(sel_dir / "fixed_selection.csv", index=False)
 
-    # ---- Freeze analysis plan BEFORE any test read ----------------------
-    selected_configs: dict[str, Any] = {
-        fam: {"name": c.name} for fam, c in selected_xgb.items()
-    }
-    for r in fixed_rows:
-        selected_configs[str(r["name"])] = {"name": str(r["name"])}
-    plan = build_analysis_plan(
-        selected_configs=selected_configs,
-        known_propensity=propensity,
-        data_manifest_sha256=data_manifest_sha,
-    )
-    plan_path = out_dir / "analysis_plan.json"
-    p_sha = write_analysis_plan(plan, plan_path)
-    card_write_epoch = now_epoch_ns()
-
-    # ---- Full dataset for the A/B report (after plan freeze) -------------
-    t0 = time.time()
-    W_all = np.concatenate([W_tr, W_va, W_te])
-    y_all = np.concatenate([y_tr, y_va, y_te])
-    train_baseline = float(np.mean(y_tr[W_tr == 0])) if np.any(W_tr == 0) else 0.0
-    ab_report = run_ab_report(
-        W_all, y_all,
-        train_baseline_rate=train_baseline,
-        train_n_control=int(np.sum(W_tr == 0)),
-        train_n_treated=int(np.sum(W_tr == 1)),
-    )
-    timings["ab_report_seconds"] = time.time() - t0
-
-    # ---- Frozen test evaluation (exactly once) ---------------------------
-    first_test_read_epoch = now_epoch_ns()
+    # ---- Assemble complete candidate list BEFORE freezing analysis plan --
     candidates: list[Candidate] = list(fixed)
-    # Add the selected XGBoost learners and DR-xgboost variant.
     for cand in selected_xgb.values():
         candidates.append(cand)
-    # DR with the selected xgboost outcome config (best t_xgb config params).
     t_xgb = selected_xgb.get("t_xgb")
     if t_xgb is not None:
         m = re.search(r"d(\d+)_lr([\d.]+)", t_xgb.name)
@@ -477,6 +443,8 @@ def run_benchmark(
                     seeds=STOCHASTIC_SEEDS,
                 )
             )
+
+    is_smoke = max_test is not None
     v2_fit_rows: dict[str, int] = {}
     if run_v2:
         from uplift.causal.econml_models import (
@@ -486,7 +454,6 @@ def run_benchmark(
         )
         from uplift.causal.meta_learners import RLearner, XLearner
 
-        is_smoke = max_test is not None
         dml_cap = 20_000 if is_smoke else 500_000
         cf_cap = 15_000 if is_smoke else 250_000
         v2_seeds: tuple[int | None, ...] = (0,) if is_smoke else STOCHASTIC_SEEDS
@@ -548,15 +515,79 @@ def run_benchmark(
             ]
         )
 
+    # ---- Freeze analysis plan BEFORE test.parquet is ever opened ---------
+    from uplift.config import COST_VALUE_RATIOS, CRITEO_DESIGN_PROPENSITY
+
+    if "design_propensity" in data_manifest:
+        srm_expected_ratio = float(data_manifest["design_propensity"])
+    elif abs(propensity - CRITEO_DESIGN_PROPENSITY) < 0.005:
+        srm_expected_ratio = CRITEO_DESIGN_PROPENSITY
+    else:
+        srm_expected_ratio = propensity
+
+    selected_configs: dict[str, Any] = {
+        c.name: {
+            "name": c.name,
+            "family": c.family,
+            "kind": c.kind,
+            "seeds": list(c.seeds),
+        }
+        for c in candidates
+    }
+    plan = build_analysis_plan(
+        selected_configs=selected_configs,
+        known_propensity=propensity,
+        data_manifest_sha256=data_manifest_sha,
+        extra={
+            "srm_expected_ratio": srm_expected_ratio,
+            "run_v2": bool(run_v2),
+            "policy_config": {
+                "cost_value_ratios": list(COST_VALUE_RATIOS),
+                "dr_policy_tree_depths": [2, 3, 4],
+                "dr_policy_tree_cost_sensitive": True,
+            },
+        },
+    )
+    plan_path = out_dir / "analysis_plan.json"
+    p_sha = write_analysis_plan(plan, plan_path)
+    card_write_epoch = now_epoch_ns()
+
+    # ---- First and ONLY read of frozen test.parquet (strictly after freeze)
+    first_test_read_epoch = now_epoch_ns()
+    t_test_load = time.time()
+    X_te, W_te, y_te = _load_partition(data_dir / "test.parquet")
+    if max_test is not None:
+        X_te, W_te, y_te = _stratified_cap(X_te, W_te, y_te, max_test, seed=44)
+    timings["load_test_seconds"] = time.time() - t_test_load
+    timings["load_seconds"] = (
+        timings["load_train_val_seconds"] + timings["load_test_seconds"]
+    )
+
+    # ---- Full dataset for the A/B report (after plan freeze) -------------
+    t0 = time.time()
+    W_all = np.concatenate([W_tr, W_va, W_te])
+    y_all = np.concatenate([y_tr, y_va, y_te])
+    train_baseline = float(np.mean(y_tr[W_tr == 0])) if np.any(W_tr == 0) else 0.0
+    ab_report = run_ab_report(
+        W_all, y_all,
+        train_baseline_rate=train_baseline,
+        train_n_control=int(np.sum(W_tr == 0)),
+        train_n_treated=int(np.sum(W_tr == 1)),
+    )
+    timings["ab_report_seconds"] = time.time() - t0
+
+    # ---- Frozen test evaluation (exactly once) ---------------------------
     y_te_f = y_te.astype(np.float64)
     W_te_f = W_te.astype(np.float64)
-    has_both_arms = bool(np.any(W_tr == 0) and np.any(W_tr == 1))
-    train_ate = (
-        float(np.mean(y_tr[W_tr == 1]) - np.mean(y_tr[W_tr == 0]))
-        if has_both_arms
-        else 0.0
+    train_treated_mean = float(np.mean(y_tr[W_tr == 1])) if np.any(W_tr == 1) else 0.0
+    train_control_mean = float(np.mean(y_tr[W_tr == 0])) if np.any(W_tr == 0) else 0.0
+    const_vals = constant_policy_values(
+        y_te,
+        W_te,
+        propensity,
+        train_treated_mean=train_treated_mean,
+        train_control_mean=train_control_mean,
     )
-    const_vals = constant_policy_values(y_te, W_te, propensity, train_ate)
 
     test_rows: list[dict[str, Any]] = []
     curves_out: dict[str, dict[str, Any]] = {}
@@ -656,6 +687,7 @@ def run_benchmark(
             arr = np.asarray(num_vals, dtype=np.float64)
             summary[key] = {
                 "mean": float(arr.mean()),
+                "std": float(arr.std(ddof=1)) if len(arr) > 1 else 0.0,
                 "min": float(arr.min()),
                 "max": float(arr.max()),
                 "n_seeds": len(rows),
@@ -684,11 +716,12 @@ def run_benchmark(
         e = float(propensity)
         a_vec = W_te_f * y_te_f / e
         b_vec = (1.0 - W_te_f) * y_te_f / (1.0 - e)
-        ta_dr_vec = train_ate + W_te_f * (y_te_f - train_ate) / e
+        tn_dr_vec = train_control_mean + (1.0 - W_te_f) * (y_te_f - train_control_mean) / (1.0 - e)
+        ta_dr_vec = train_treated_mean + W_te_f * (y_te_f - train_treated_mean) / e
         const_series = {
             "policy_treat_none": {
                 **{f"ipw_policy_value_{t}": b_vec for t in ("10", "20", "30")},
-                **{f"dr_policy_value_{t}": b_vec for t in ("10", "20", "30")},
+                **{f"dr_policy_value_{t}": tn_dr_vec for t in ("10", "20", "30")},
             },
             "policy_treat_all": {
                 **{f"ipw_policy_value_{t}": a_vec for t in ("10", "20", "30")},
@@ -719,7 +752,9 @@ def run_benchmark(
                 for metric in ("auuc", "qini"):
                     mean, lo, hi = result.paired_diff(metric, name, ref)
                     entry_diffs[f"{name}_minus_{ref}_{metric}"] = {
-                        "mean": mean, "ci": [lo, hi]
+                        "mean": mean,
+                        "ci": [lo, hi],
+                        "crosses_zero": bool(lo <= 0.0 <= hi),
                     }
             boot["paired_diffs"][name] = entry_diffs
         # Policy gains vs the constant treat-all value and vs random.
@@ -743,7 +778,7 @@ def run_benchmark(
             boot["policy_gains"][name] = gains
         timings["bootstrap_seconds"] = time.time() - t0
 
-    # ---- v2 pillars (experimentation / CUPED / DoWhy / semi-synth / policy)
+    # ---- v2 pillars (experimentation / CUPED / DoWhy / semi-synth / policy / lab)
     v2_artifacts: dict[str, Any] = {}
     if run_v2:
         t0 = time.time()
@@ -753,11 +788,13 @@ def run_benchmark(
         mu0_te_ref, mu1_te_ref = nuisance_model.predict_outcomes(X_te)
         v2_artifacts = _run_v2_stage(
             out_dir=out_dir,
+            data_dir=data_dir,
             X_tr=X_tr, W_tr=W_tr, y_tr=y_tr,
             X_te=X_te, W_te=W_te, y_te=y_te,
             propensity=propensity,
+            srm_expected_ratio=srm_expected_ratio,
             plan=plan,
-            smoke=(max_test is not None),
+            smoke=is_smoke,
             tau_seed0=tau_seed0,
             mu0_te=np.asarray(mu0_te_ref, dtype=np.float64),
             mu1_te=np.asarray(mu1_te_ref, dtype=np.float64),
@@ -775,6 +812,7 @@ def run_benchmark(
         "first_test_read_epoch": first_test_read_epoch,
         "ordering_ok": bool(ordering_ok),
         "known_propensity": propensity,
+        "srm_expected_ratio": srm_expected_ratio,
         "timings": timings,
         "total_seconds": time.time() - t_start,
         "v2": bool(run_v2),
@@ -804,7 +842,16 @@ def run_benchmark(
         "v2": v2_artifacts.get("summary", {}),
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str) + "\n")
-    _write_report(out_dir, manifest, test_df, ab_report, sel_df, v2_artifacts)
+    _write_report(
+        out_dir,
+        manifest,
+        test_df,
+        ab_report,
+        sel_df,
+        v2_artifacts,
+        seed_summary=seed_summary,
+        bootstrap=boot,
+    )
     return manifest
 
 
@@ -820,17 +867,22 @@ def _run_v2_stage(
     propensity: float,
     plan: dict[str, Any],
     smoke: bool,
+    data_dir: Path | None = None,
+    srm_expected_ratio: float | None = None,
     tau_seed0: dict[str, np.ndarray] | None = None,
     mu0_te: np.ndarray | None = None,
     mu1_te: np.ndarray | None = None,
 ) -> dict[str, Any]:
-    """Run the v2 experimentation/CUPED/DoWhy/semi-synth/policy pillars.
+    """Run the v2 experimentation/CUPED/DoWhy/semi-synth/policy/lab pillars.
 
     Writes ``experimentation_audit.json``, ``dowhy_refutation.json``,
-    ``semi_synthetic_pehe.json`` and ``policy_frontier.json`` and returns
-    a small summary for ``metrics.json``/``report.md``. Sizes are reduced
-    on smoke runs so the stage stays CPU-friendly.
+    ``semi_synthetic_pehe.json``, ``policy_frontier.json``, and
+    ``synthetic_causal_lab.json`` and returns a summary for
+    ``metrics.json``/``report.md``. Sizes are reduced on smoke runs so the
+    stage stays CPU-friendly.
     """
+    from sklearn.model_selection import StratifiedKFold
+
     from uplift.causal.dag import (
         collider_leakage_demo,
         verify_backdoor_identification,
@@ -844,6 +896,7 @@ def _run_v2_stage(
         cinelli_hazlett_sensitivity,
         run_dowhy_refutations,
     )
+    from uplift.causal.synthetic_lab import run_synthetic_causal_lab
     from uplift.config import PROTOCOL_V2, SEEDS
     from uplift.data.semi_synthetic import generate_dgp1_sleeping_dogs
     from uplift.evaluation.ground_truth import evaluate_semi_synthetic_suite
@@ -885,8 +938,11 @@ def _run_v2_stage(
 
     audit: dict[str, Any] = {"protocol": PROTOCOL_V2}
 
-    # ---- Experimentation diagnostics (full train split where vectorized) -
-    audit["srm"] = srm_check(W_tr, expected_ratio=propensity)
+    # ---- Experimentation diagnostics (independent design ratio for SRM) -
+    expected_srm = float(
+        srm_expected_ratio if srm_expected_ratio is not None else propensity
+    )
+    audit["srm"] = srm_check(W_tr, expected_ratio=expected_srm)
     audit["covariate_balance"] = covariate_balance_audit(Xc, Wc)
     base_rate = float(np.mean(y_tr_f[W_tr == 0])) if np.any(W_tr == 0) else 0.05
     audit["allocation_efficiency"] = allocation_efficiency_curve(
@@ -961,9 +1017,25 @@ def _run_v2_stage(
     df_dowhy = pd.DataFrame(Xd, columns=cols)
     df_dowhy["treatment"] = Wd
     df_dowhy["conversion"] = yd
-    # Post-treatment proxies for the isolated collider demo only.
-    df_dowhy["exposure"] = np.clip(0.7 * df_dowhy["treatment"] + rng.normal(0, 0.6, n_dowhy), 0, 1)
-    df_dowhy["visit"] = np.clip(0.6 * df_dowhy["exposure"] + rng.normal(0, 0.6, n_dowhy), 0, 1)
+    # Load genuine post-treatment columns (exposure/visit) from train.parquet
+    # when available, never fabricating synthetic noise columns.
+    if data_dir is not None and (data_dir / "train.parquet").exists():
+        import pyarrow.parquet as pq
+
+        pq_cols = set(pq.read_schema(data_dir / "train.parquet").names)
+        real_post_cols = [c for c in ("exposure", "visit") if c in pq_cols]
+        if real_post_cols:
+            tbl = pq.read_table(
+                data_dir / "train.parquet",
+                columns=cols + ["treatment", "conversion"] + real_post_cols,
+            )
+            full_df = tbl.to_pandas()
+            if len(full_df) > n_dowhy:
+                full_df = full_df.sample(n=n_dowhy, random_state=0).reset_index(drop=True)
+            df_dowhy = full_df
+            Xd = df_dowhy[cols].to_numpy(dtype=np.float64)
+            Wd = df_dowhy["treatment"].to_numpy(dtype=int)
+            yd = (df_dowhy["conversion"].to_numpy(dtype=np.float64) > 0.5).astype(int)
 
     dowhy_out["backdoor_identification"] = verify_backdoor_identification(df_dowhy)
     dowhy_out["collider_demo"] = collider_leakage_demo(df_dowhy, seed=0)
@@ -974,7 +1046,7 @@ def _run_v2_stage(
     ate = float(dowhy_out["refutations"].get("ate", ab_dowhy.absolute_lift))
     real_se = float(ab_dowhy.se_diff) if ab_dowhy.se_diff > 0 else 1e-6
     dowhy_out["cinelli_hazlett"] = cinelli_hazlett_sensitivity(
-        ate=ate, se=real_se, df_resid=n_dowhy - Xd.shape[1] - 2,
+        ate=ate, se=real_se, df_resid=len(yd) - Xd.shape[1] - 2,
     )
     (out_dir / "dowhy_refutation.json").write_text(
         json.dumps(_jsonable(dowhy_out), indent=2, default=str) + "\n"
@@ -1020,6 +1092,22 @@ def _run_v2_stage(
         m0_f, m1_f = t_fallback.predict_outcomes(X_te)
         mu0_te = np.asarray(m0_f, dtype=np.float64)
         mu1_te = np.asarray(m1_f, dtype=np.float64)
+
+    # Cross-fitted outcome nuisance predictions on Xp for DRPolicyTree AIPW scores.
+    mu0_tr = np.zeros(len(yp), dtype=np.float64)
+    mu1_tr = np.zeros(len(yp), dtype=np.float64)
+    skf_p = StratifiedKFold(n_splits=3, shuffle=True, random_state=0)
+    strata_p = (Wp.astype(int) * 2 + (yp > 0.5).astype(int))
+    if np.min(np.bincount(strata_p)) < 3:
+        strata_p = Wp.astype(int)
+    for fold_i, (ftr, fva) in enumerate(skf_p.split(Xp, strata_p)):
+        m_fold = TLearner("logistic", random_state=fold_i).fit(
+            Xp[ftr], Wp[ftr], yp[ftr]
+        )
+        m0_va, m1_va = m_fold.predict_outcomes(Xp[fva])
+        mu0_tr[fva] = np.asarray(m0_va, dtype=np.float64)
+        mu1_tr[fva] = np.asarray(m1_va, dtype=np.float64)
+
     first_tau = next(iter(tau_by_model.values()))
     act = (first_tau > 0.0).astype(np.float64)
     policy_out["aipw_reference"] = aipw_policy_value_with_se(
@@ -1029,8 +1117,8 @@ def _run_v2_stage(
         y_tr=yp, W_tr=Wp, X_tr=Xp,
         y_te=y_te, W_te=W_te, X_te=X_te,
         tau_by_model=tau_by_model,
-        mu0_tr=np.zeros(len(yp), dtype=np.float64),
-        mu1_tr=np.zeros(len(yp), dtype=np.float64),
+        mu0_tr=mu0_tr,
+        mu1_tr=mu1_tr,
         mu0_te=mu0_te, mu1_te=mu1_te,
         propensity=propensity,
     )
@@ -1042,6 +1130,15 @@ def _run_v2_stage(
         json.dumps(_jsonable(policy_out), indent=2, default=str) + "\n"
     )
 
+    # ---- Controlled synthetic causal inference laboratory ----------------
+    lab_out: dict[str, Any] = {
+        "protocol": PROTOCOL_V2,
+        **run_synthetic_causal_lab(smoke=smoke, seed=42),
+    }
+    (out_dir / "synthetic_causal_lab.json").write_text(
+        json.dumps(_jsonable(lab_out), indent=2, default=str) + "\n"
+    )
+
     summary = {
         "protocol": PROTOCOL_V2,
         "seeds": list(SEEDS),
@@ -1050,11 +1147,18 @@ def _run_v2_stage(
             "dowhy_refutation.json",
             "semi_synthetic_pehe.json",
             "policy_frontier.json",
+            "synthetic_causal_lab.json",
         ],
         "smoke": bool(smoke),
     }
-    return {"summary": summary, "audit": audit, "dowhy": dowhy_out,
-            "semi": semi_out, "policy": policy_out}
+    return {
+        "summary": summary,
+        "audit": audit,
+        "dowhy": dowhy_out,
+        "semi": semi_out,
+        "policy": policy_out,
+        "synthetic_lab": lab_out,
+    }
 
 
 def _jsonable(obj: Any) -> Any:
@@ -1180,6 +1284,9 @@ def _write_report(
     ab: dict[str, Any],
     sel_df: pd.DataFrame,
     v2_artifacts: dict[str, Any] | None = None,
+    *,
+    seed_summary: dict[str, Any] | None = None,
+    bootstrap: dict[str, Any] | None = None,
 ) -> None:
     lines = [
         "# Uplift Benchmark Report",
@@ -1188,6 +1295,8 @@ def _write_report(
         f"- protocol: `{manifest['protocol']}`",
         f"- ordering_ok: `{manifest['ordering_ok']}`",
         f"- known_propensity: `{manifest['known_propensity']:.4f}`",
+        f"- srm_expected_ratio: "
+        f"`{manifest.get('srm_expected_ratio', manifest['known_propensity']):.4f}`",
         "",
         "## A/B report (full dataset)",
         "",
@@ -1198,7 +1307,7 @@ def _write_report(
         f"- relative lift: {ab['relative_lift']:.2%}",
         f"- p-value: {ab['p_value']:.3e}",
         "",
-        "## Test metrics (frozen, single read)",
+        "## Test metrics (frozen, single read — all seeds)",
         "",
         "| model | seed | AUUC | Qini | uplift@20 | ipw@20 | dr@20 |",
         "| --- | --- | --- | --- | --- | --- | --- |",
@@ -1225,6 +1334,24 @@ def _write_report(
             f"{_fmt(r.get('dr_policy_value_20'), '.5f')} |"
         )
 
+    if seed_summary:
+        lines += [
+            "",
+            "## Multi-seed summary (mean +/- std across all seeds)",
+            "",
+            "| model | n_seeds | AUUC mean | AUUC std | Qini mean | Qini std |",
+            "| --- | --- | --- | --- | --- | --- |",
+        ]
+        for mname, mstats in seed_summary.items():
+            auuc_s = mstats.get("auuc", {}) if isinstance(mstats, dict) else {}
+            qini_s = mstats.get("qini", {}) if isinstance(mstats, dict) else {}
+            n_seeds = auuc_s.get("n_seeds", qini_s.get("n_seeds", 1))
+            lines.append(
+                f"| {mname} | {n_seeds} | "
+                f"{_fmt(auuc_s.get('mean'))} | {_fmt(auuc_s.get('std'))} | "
+                f"{_fmt(qini_s.get('mean'), '.2f')} | {_fmt(qini_s.get('std'), '.2f')} |"
+            )
+
     if v2_artifacts:
         v2_artifacts = _jsonable(v2_artifacts)
         lines += ["", "## v2 Experimentation & Causal Pillars", ""]
@@ -1239,7 +1366,7 @@ def _write_report(
                 "",
                 "### Experimentation audit",
                 "",
-                f"- SRM p-value: {_fmt(srm.get('p_value'), '.3e')}",
+                f"- SRM p-value (vs design ratio): {_fmt(srm.get('p_value'), '.3e')}",
                 f"- CUPED variance reduction: "
                 f"{_fmt(cuped.get('variance_reduction'), '.3f')}",
                 f"- CUPED effective-n multiplier: "
@@ -1258,12 +1385,26 @@ def _write_report(
             ]
         semi = v2_artifacts.get("semi", {})
         if semi and "error" not in semi:
-            lines += ["", "### Semi-synthetic CATE recovery", ""]
+            lines += ["", "### Semi-synthetic CATE recovery (strictly out-of-sample)", ""]
             suite = semi.get("suite", {}).get("results", {})
             for dgp_name, learners in suite.items():
                 best = min(
                     ((v.get("pehe"), k) for k, v in learners.items() if "pehe" in v),
                     default=(None, "-"),
                 )
-                lines.append(f"- {dgp_name}: best PEHE {_fmt(best[0])} ({best[1]})")
+                lines.append(f"- {dgp_name}: best OOS PEHE {_fmt(best[0])} ({best[1]})")
+        lab = v2_artifacts.get("synthetic_lab", {})
+        if lab and "estimator_comparison" in lab:
+            est = lab["estimator_comparison"]
+            lines += [
+                "",
+                "### Controlled Synthetic Causal Lab",
+                "",
+                f"- True ATE: {_fmt(est.get('true_ate'))}",
+                f"- RCT diff-in-means: {_fmt(est.get('rct_diff_in_means', {}).get('ate'))}",
+                f"- Naive observational (confounded): {_fmt(est.get('obs_naive', {}).get('ate'))}",
+                f"- Observational AIPW (adjusted): {_fmt(est.get('obs_aipw', {}).get('ate'))}",
+                "- Unobserved confounding AIPW: "
+                f"{_fmt(est.get('unobserved_confounding_aipw', {}).get('ate'))}",
+            ]
     (out_dir / "report.md").write_text("\n".join(lines) + "\n")

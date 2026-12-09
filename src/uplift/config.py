@@ -11,8 +11,10 @@ PRE_TREATMENT_COLS: tuple[str, ...] = tuple(f"f{i}" for i in range(12))
 # isolated, labeled DoWhy collider-bias demonstration.
 FORBIDDEN_POST_TREATMENT: frozenset[str] = frozenset({"exposure", "visit"})
 
-# Criteo Uplift v2 randomized assignment probability (train partition).
-CRITEO_KNOWN_PROPENSITY = 0.8500001490267658
+# Criteo Uplift v2.1 published randomized protocol assignment probability (85/15 split).
+# SRM must ALWAYS be tested against this independent design rate, never empirical W.mean().
+CRITEO_DESIGN_PROPENSITY = 0.85
+CRITEO_KNOWN_PROPENSITY = 0.85
 
 # Cost-to-value ratios c_treat / v for the cost-sensitive policy frontier.
 COST_VALUE_RATIOS: tuple[float, ...] = (

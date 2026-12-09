@@ -89,15 +89,37 @@ def linear_cuped(
     )
 
 
-def _make_m_hat(seed: int = 42) -> Any:
+def _make_m_hat(seed: int = 42, binary: bool = False) -> Any:
     """Cross-fitted outcome predictor factory (LightGBM, CPU-safe)."""
     try:
+        if binary:
+            from lightgbm import LGBMClassifier
+
+            return LGBMClassifier(
+                n_estimators=120,
+                learning_rate=0.05,
+                num_leaves=15,
+                min_child_samples=60,
+                reg_lambda=5.0,
+                subsample=0.9,
+                colsample_bytree=0.9,
+                random_state=seed,
+                n_jobs=1,
+                verbose=-1,
+            )
         from lightgbm import LGBMRegressor
 
         return LGBMRegressor(
-            n_estimators=120, learning_rate=0.08, num_leaves=15,
-            min_child_samples=40, subsample=0.9, colsample_bytree=0.9,
-            random_state=seed, n_jobs=1, verbose=-1,
+            n_estimators=120,
+            learning_rate=0.08,
+            num_leaves=15,
+            min_child_samples=40,
+            reg_lambda=2.0,
+            subsample=0.9,
+            colsample_bytree=0.9,
+            random_state=seed,
+            n_jobs=1,
+            verbose=-1,
         )
     except Exception:
         return LinearRegression()
@@ -126,12 +148,20 @@ def crossfitted_cupac_lin(
     n = len(y_arr)
     n_folds = max(2, min(n_folds, n))
 
+    uniq_y = np.unique(y_arr)
+    is_binary = len(uniq_y) == 2 and bool(np.all(np.isin(uniq_y, [0.0, 1.0])))
+
     m_oof = np.zeros(n, dtype=np.float64)
     kf = KFold(n_splits=n_folds, shuffle=True, random_state=seed)
     for tr_idx, va_idx in kf.split(X_arr):
-        model = _make_m_hat(seed)
-        model.fit(X_arr[tr_idx], y_arr[tr_idx])
-        m_oof[va_idx] = model.predict(X_arr[va_idx])
+        use_clf = is_binary and len(np.unique(y_arr[tr_idx])) == 2
+        model = _make_m_hat(seed, binary=use_clf)
+        if use_clf:
+            model.fit(X_arr[tr_idx], y_arr[tr_idx].astype(np.int64))
+            m_oof[va_idx] = model.predict_proba(X_arr[va_idx])[:, 1]
+        else:
+            model.fit(X_arr[tr_idx], y_arr[tr_idx])
+            m_oof[va_idx] = model.predict(X_arr[va_idx])
     m_c = m_oof - float(np.mean(m_oof))
 
     # Lin (2013): Y ~ 1 + W + m_c + W*m_c ; coefficient on W is the ATE.

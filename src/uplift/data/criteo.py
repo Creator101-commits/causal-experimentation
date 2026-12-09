@@ -298,6 +298,7 @@ def prepare_criteo(
         "stratum_counts": {str(k): v for k, v in sorted(stats.stratum_counts.items())},
         "split_counts": split_counts,
         "split_treatment_rates": rates,
+        "design_propensity": 0.85,
         "known_propensity": propensity,
     }
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")

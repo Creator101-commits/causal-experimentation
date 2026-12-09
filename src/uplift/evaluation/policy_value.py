@@ -129,13 +129,15 @@ def constant_policy_values(
     y_true: np.ndarray | pd.Series,
     treatment: np.ndarray | pd.Series,
     propensity: float,
-    treated_ate: float,
+    train_treated_mean: float,
+    train_control_mean: float = 0.0,
 ) -> dict[str, dict[str, float]]:
     """IPW and DR values for the degenerate treat-none/treat-all policies.
 
     treat-none is the control mean and treat-all the treated mean, both
-    estimated with the known propensity; the DR variant uses the constant
-    outcome predictions (0, treated_ate) of the fitted policies.
+    estimated with the known propensity; the DR variant centers the
+    residuals around the constant training arm means
+    ``(train_control_mean, train_treated_mean)``.
     """
     if not 0.0 < propensity < 1.0:
         raise ValueError("propensity must be strictly within (0, 1).")
@@ -144,8 +146,9 @@ def constant_policy_values(
     e = float(propensity)
     a = W * y / e
     b = (1.0 - W) * y / (1.0 - e)
-    ta_dr = treated_ate + W * (y - treated_ate) / e
+    tn_dr = train_control_mean + (1.0 - W) * (y - train_control_mean) / (1.0 - e)
+    ta_dr = train_treated_mean + W * (y - train_treated_mean) / e
     return {
-        "treat_none": {"ipw": float(np.mean(b)), "dr": float(np.mean(b))},
+        "treat_none": {"ipw": float(np.mean(b)), "dr": float(np.mean(tn_dr))},
         "treat_all": {"ipw": float(np.mean(a)), "dr": float(np.mean(ta_dr))},
     }
