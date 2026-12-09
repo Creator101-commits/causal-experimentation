@@ -1,0 +1,846 @@
+{
+  "protocol": "causal-platform-v2",
+  "seed": 42,
+  "smoke": false,
+  "estimator_comparison": {
+    "n": 10000,
+    "seed": 42,
+    "true_ate": 0.007027235369080967,
+    "estimators": {
+      "rct_diff_in_means": {
+        "ate": 0.011873395308047874,
+        "se": 0.009471344562659117,
+        "ci_low": -0.006690099066359739,
+        "ci_high": 0.030436889682455486,
+        "bias": 0.004846159938966907,
+        "abs_bias": 0.004846159938966907,
+        "covers_truth": true
+      },
+      "obs_naive": {
+        "ate": -0.1553993251563584,
+        "se": 0.009369368781086828,
+        "ci_low": -0.17376295067001246,
+        "ci_high": -0.13703569964270435,
+        "bias": -0.16242656052543936,
+        "abs_bias": 0.16242656052543936,
+        "covers_truth": false
+      },
+      "obs_ipw": {
+        "ate": 0.017836322926971404,
+        "se": 0.013122859485368756,
+        "ci_low": -0.007884009241409886,
+        "ci_high": 0.0435566550953527,
+        "bias": 0.010809087557890437,
+        "abs_bias": 0.010809087557890437,
+        "covers_truth": true,
+        "bias_reduction_vs_naive": 0.9334524629289462
+      },
+      "obs_aipw": {
+        "ate": 0.0030027699195546375,
+        "se": 0.012185729699803815,
+        "ci_low": -0.02088082160579165,
+        "ci_high": 0.026886361444900923,
+        "bias": -0.004024465449526329,
+        "abs_bias": 0.004024465449526329,
+        "covers_truth": true,
+        "bias_reduction_vs_naive": 0.9752228611102307
+      },
+      "obs_linear_dml": {
+        "ate": 0.014238086184431438,
+        "se": 0.011904055199236882,
+        "ci_low": -0.009093433460085681,
+        "ci_high": 0.037569605828948555,
+        "bias": 0.007210850815350471,
+        "abs_bias": 0.007210850815350471,
+        "covers_truth": true,
+        "pehe_heldout": 0.051149519659602585,
+        "bias_reduction_vs_naive": 0.9556054699919531
+      },
+      "obs_causal_forest_dml": {
+        "ate": 0.01331633119916727,
+        "se": 0.04740543065801985,
+        "ci_low": -0.07959660629504796,
+        "ci_high": 0.10622926869338249,
+        "bias": 0.006289095830086303,
+        "abs_bias": 0.006289095830086303,
+        "covers_truth": true,
+        "pehe_heldout": 0.050478820616550846,
+        "cate_ci_coverage_heldout": 0.8843333333333333,
+        "bias_reduction_vs_naive": 0.9612803730514179
+      },
+      "rct_collider_biased": {
+        "ate": -0.2513693194463062,
+        "se": 0.007861810425492001,
+        "ci_low": -0.2667781848550952,
+        "ci_high": -0.2359604540375172,
+        "bias": -0.25839655481538715,
+        "abs_bias": 0.25839655481538715,
+        "covers_truth": false
+      },
+      "obs_collider_biased": {
+        "ate": -0.24397613862555168,
+        "se": 0.008371056242407892,
+        "ci_low": -0.2603831075026464,
+        "ci_high": -0.22756916974845692,
+        "bias": -0.25100337399463263,
+        "abs_bias": 0.25100337399463263,
+        "covers_truth": false
+      }
+    }
+  },
+  "power_and_coverage": {
+    "n_reps": 200,
+    "n_coverage": 1500,
+    "alpha": 0.05,
+    "population_true_ate": 0.007642128469116511,
+    "power_curves": [
+      {
+        "n": 400,
+        "mde": 0.015,
+        "power_unadjusted": 0.055,
+        "power_cuped": 0.05,
+        "power_analytic_unadjusted": 0.05591715438202205
+      },
+      {
+        "n": 800,
+        "mde": 0.015,
+        "power_unadjusted": 0.055,
+        "power_cuped": 0.065,
+        "power_analytic_unadjusted": 0.07539324005541037
+      },
+      {
+        "n": 1600,
+        "mde": 0.015,
+        "power_unadjusted": 0.075,
+        "power_cuped": 0.13,
+        "power_analytic_unadjusted": 0.11122477652835072
+      },
+      {
+        "n": 3200,
+        "mde": 0.015,
+        "power_unadjusted": 0.165,
+        "power_cuped": 0.19,
+        "power_analytic_unadjusted": 0.18047561211942842
+      },
+      {
+        "n": 400,
+        "mde": 0.03,
+        "power_unadjusted": 0.13,
+        "power_cuped": 0.115,
+        "power_analytic_unadjusted": 0.10949202589276563
+      },
+      {
+        "n": 800,
+        "mde": 0.03,
+        "power_unadjusted": 0.18,
+        "power_cuped": 0.185,
+        "power_analytic_unadjusted": 0.17707859236391066
+      },
+      {
+        "n": 1600,
+        "mde": 0.03,
+        "power_unadjusted": 0.37,
+        "power_cuped": 0.335,
+        "power_analytic_unadjusted": 0.30906435804682486
+      },
+      {
+        "n": 3200,
+        "mde": 0.03,
+        "power_unadjusted": 0.58,
+        "power_cuped": 0.655,
+        "power_analytic_unadjusted": 0.5425469129308553
+      },
+      {
+        "n": 400,
+        "mde": 0.05,
+        "power_unadjusted": 0.235,
+        "power_cuped": 0.275,
+        "power_analytic_unadjusted": 0.2234947060881921
+      },
+      {
+        "n": 800,
+        "mde": 0.05,
+        "power_unadjusted": 0.395,
+        "power_cuped": 0.455,
+        "power_analytic_unadjusted": 0.39604942551871547
+      },
+      {
+        "n": 1600,
+        "mde": 0.05,
+        "power_unadjusted": 0.58,
+        "power_cuped": 0.69,
+        "power_analytic_unadjusted": 0.6696969798626484
+      },
+      {
+        "n": 3200,
+        "mde": 0.05,
+        "power_unadjusted": 0.9,
+        "power_cuped": 0.935,
+        "power_analytic_unadjusted": 0.9240413178795819
+      }
+    ],
+    "ci_coverage": {
+      "rct_unadjusted": {
+        "empirical_coverage": 0.95,
+        "nominal_coverage": 0.95,
+        "mean_bias": -0.003156360381277853,
+        "rmse": 0.02643930454633469,
+        "mean_ci_width": 0.09622124842788843
+      },
+      "rct_cuped": {
+        "empirical_coverage": 0.915,
+        "nominal_coverage": 0.95,
+        "mean_bias": -0.0022084614094540584,
+        "rmse": 0.024101919343145678,
+        "mean_ci_width": 0.08700284936996329
+      },
+      "obs_naive": {
+        "empirical_coverage": 0.0,
+        "nominal_coverage": 0.95,
+        "mean_bias": -0.161570160794363,
+        "rmse": 0.163383468491055,
+        "mean_ci_width": 0.0950228980784633
+      },
+      "obs_aipw": {
+        "empirical_coverage": 0.955,
+        "nominal_coverage": 0.95,
+        "mean_bias": -0.0011863933136537323,
+        "rmse": 0.02915317479324261,
+        "mean_ci_width": 0.11931003229311031
+      },
+      "rct_collider_biased": {
+        "empirical_coverage": 0.0,
+        "nominal_coverage": 0.95,
+        "mean_bias": -0.2728443637130179,
+        "rmse": 0.27365678745313293,
+        "mean_ci_width": 0.08005151438446736
+      }
+    }
+  },
+  "policy_regret": {
+    "n_train": 6000,
+    "n_test": 3000,
+    "cost_ratios": [
+      0.0,
+      0.01,
+      0.02,
+      0.04,
+      0.06,
+      0.08
+    ],
+    "policies": [
+      "oracle",
+      "treat_none",
+      "treat_all",
+      "outcome_only",
+      "s_learner",
+      "t_learner",
+      "x_learner",
+      "dr_learner",
+      "causal_forest_dml",
+      "dr_policy_tree"
+    ],
+    "rows": [
+      {
+        "policy": "oracle",
+        "cost_ratio": 0.0,
+        "regret": 0.0,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.033174501369737416,
+        "aipw_policy_value": 0.38747106720289365,
+        "aipw_se": 0.011548957340122325,
+        "treated_frac": 0.5036666666666667
+      },
+      {
+        "policy": "treat_none",
+        "cost_ratio": 0.0,
+        "regret": 0.033174501369737416,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.0,
+        "aipw_policy_value": 0.36140561258864085,
+        "aipw_se": 0.011637347972140371,
+        "treated_frac": 0.0
+      },
+      {
+        "policy": "treat_all",
+        "cost_ratio": 0.0,
+        "regret": 0.024092720660613062,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.009081780709124354,
+        "aipw_policy_value": 0.3476878562331923,
+        "aipw_se": 0.011360229778024233,
+        "treated_frac": 1.0
+      },
+      {
+        "policy": "outcome_only",
+        "cost_ratio": 0.0,
+        "regret": 0.029856694170401602,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.0033178071993358086,
+        "aipw_policy_value": 0.35679585238168937,
+        "aipw_se": 0.011387425475539744,
+        "treated_frac": 0.5036666666666667
+      },
+      {
+        "policy": "s_learner",
+        "cost_ratio": 0.0,
+        "regret": 0.01092008866506282,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.022254412704674594,
+        "aipw_policy_value": 0.36375500126806826,
+        "aipw_se": 0.011448494802320228,
+        "treated_frac": 0.5226666666666666
+      },
+      {
+        "policy": "t_learner",
+        "cost_ratio": 0.0,
+        "regret": 0.018376595368903313,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.0147979060008341,
+        "aipw_policy_value": 0.36049462116222336,
+        "aipw_se": 0.01139275286419139,
+        "treated_frac": 0.48133333333333334
+      },
+      {
+        "policy": "x_learner",
+        "cost_ratio": 0.0,
+        "regret": 0.0031854252174915343,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.029989076152245882,
+        "aipw_policy_value": 0.3752056668806,
+        "aipw_se": 0.011434553999420286,
+        "treated_frac": 0.459
+      },
+      {
+        "policy": "dr_learner",
+        "cost_ratio": 0.0,
+        "regret": 0.0025175849438516104,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.0306569164258858,
+        "aipw_policy_value": 0.3795890068751637,
+        "aipw_se": 0.011373387033230964,
+        "treated_frac": 0.49033333333333334
+      },
+      {
+        "policy": "causal_forest_dml",
+        "cost_ratio": 0.0,
+        "regret": 0.003965906215232735,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.029208595154504677,
+        "aipw_policy_value": 0.3823430897384553,
+        "aipw_se": 0.011506528905160613,
+        "treated_frac": 0.5653333333333334
+      },
+      {
+        "policy": "dr_policy_tree",
+        "cost_ratio": 0.0,
+        "regret": 0.004893278493895805,
+        "oracle_value": 0.033174501369737416,
+        "true_net_uplift_value": 0.028281222875841606,
+        "aipw_policy_value": 0.37415092631994273,
+        "aipw_se": 0.011469665385704311,
+        "treated_frac": 0.48533333333333334
+      },
+      {
+        "policy": "oracle",
+        "cost_ratio": 0.01,
+        "regret": 0.0,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": 0.028419269336840705,
+        "aipw_policy_value": 0.386201261767484,
+        "aipw_se": 0.011598420097535634,
+        "treated_frac": 0.4483333333333333
+      },
+      {
+        "policy": "treat_none",
+        "cost_ratio": 0.01,
+        "regret": 0.028419269336840705,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": 0.0,
+        "aipw_policy_value": 0.36140561258864085,
+        "aipw_se": 0.011637347972140371,
+        "treated_frac": 0.0
+      },
+      {
+        "policy": "treat_all",
+        "cost_ratio": 0.01,
+        "regret": 0.02933748862771636,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": -0.000918219290875649,
+        "aipw_policy_value": 0.33768785623319236,
+        "aipw_se": 0.011360229778024233,
+        "treated_frac": 1.0
+      },
+      {
+        "policy": "outcome_only",
+        "cost_ratio": 0.01,
+        "regret": 0.029981576224261664,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": -0.001562306887420954,
+        "aipw_policy_value": 0.3586141733825816,
+        "aipw_se": 0.011492869731063723,
+        "treated_frac": 0.4483333333333333
+      },
+      {
+        "policy": "s_learner",
+        "cost_ratio": 0.01,
+        "regret": 0.01112867697096803,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": 0.017290592365872673,
+        "aipw_policy_value": 0.36438472936575605,
+        "aipw_se": 0.011537617087436601,
+        "treated_frac": 0.408
+      },
+      {
+        "policy": "t_learner",
+        "cost_ratio": 0.01,
+        "regret": 0.018199960265842145,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": 0.01021930907099856,
+        "aipw_policy_value": 0.3559221002916468,
+        "aipw_se": 0.011400392449620935,
+        "treated_frac": 0.4583333333333333
+      },
+      {
+        "policy": "x_learner",
+        "cost_ratio": 0.01,
+        "regret": 0.0034776798676939436,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": 0.024941589469146763,
+        "aipw_policy_value": 0.3714040784535308,
+        "aipw_se": 0.011552474595664702,
+        "treated_frac": 0.4043333333333333
+      },
+      {
+        "policy": "dr_learner",
+        "cost_ratio": 0.01,
+        "regret": 0.0029673612821084763,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": 0.025451908054732228,
+        "aipw_policy_value": 0.3727770737645553,
+        "aipw_se": 0.011497531913577374,
+        "treated_frac": 0.438
+      },
+      {
+        "policy": "causal_forest_dml",
+        "cost_ratio": 0.01,
+        "regret": 0.0046735288963275475,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": 0.023745740440513155,
+        "aipw_policy_value": 0.3796740309438543,
+        "aipw_se": 0.011625442669366895,
+        "treated_frac": 0.5033333333333333
+      },
+      {
+        "policy": "dr_policy_tree",
+        "cost_ratio": 0.01,
+        "regret": 0.0074629137055868666,
+        "oracle_value": 0.028419269336840705,
+        "true_net_uplift_value": 0.02095635563125384,
+        "aipw_policy_value": 0.3676809219658209,
+        "aipw_se": 0.011473768834253656,
+        "treated_frac": 0.415
+      },
+      {
+        "policy": "oracle",
+        "cost_ratio": 0.02,
+        "regret": 0.0,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": 0.02417841141773085,
+        "aipw_policy_value": 0.3785515326106091,
+        "aipw_se": 0.011539782778111707,
+        "treated_frac": 0.40166666666666667
+      },
+      {
+        "policy": "treat_none",
+        "cost_ratio": 0.02,
+        "regret": 0.02417841141773085,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": 0.0,
+        "aipw_policy_value": 0.36140561258864085,
+        "aipw_se": 0.011637347972140371,
+        "treated_frac": 0.0
+      },
+      {
+        "policy": "treat_all",
+        "cost_ratio": 0.02,
+        "regret": 0.035096630708606504,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": -0.01091821929087565,
+        "aipw_policy_value": 0.32768785623319235,
+        "aipw_se": 0.011360229778024233,
+        "treated_frac": 1.0
+      },
+      {
+        "policy": "outcome_only",
+        "cost_ratio": 0.02,
+        "regret": 0.029524833278685075,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": -0.005346421860954225,
+        "aipw_policy_value": 0.356045634684173,
+        "aipw_se": 0.011610009517121303,
+        "treated_frac": 0.40166666666666667
+      },
+      {
+        "policy": "s_learner",
+        "cost_ratio": 0.02,
+        "regret": 0.011682297986951435,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": 0.012496113430779417,
+        "aipw_policy_value": 0.3552384606128503,
+        "aipw_se": 0.011495835824532976,
+        "treated_frac": 0.30966666666666665
+      },
+      {
+        "policy": "t_learner",
+        "cost_ratio": 0.02,
+        "regret": 0.017917629198496886,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": 0.006260782219233967,
+        "aipw_policy_value": 0.35705881777164955,
+        "aipw_se": 0.011510323863769453,
+        "treated_frac": 0.42433333333333334
+      },
+      {
+        "policy": "x_learner",
+        "cost_ratio": 0.02,
+        "regret": 0.0037111318280617844,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": 0.020467279589669065,
+        "aipw_policy_value": 0.36562234332459276,
+        "aipw_se": 0.011611709740100767,
+        "treated_frac": 0.3453333333333333
+      },
+      {
+        "policy": "dr_learner",
+        "cost_ratio": 0.02,
+        "regret": 0.0032954106599404807,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": 0.02088300075779037,
+        "aipw_policy_value": 0.36580226452665426,
+        "aipw_se": 0.011513247808064076,
+        "treated_frac": 0.379
+      },
+      {
+        "policy": "causal_forest_dml",
+        "cost_ratio": 0.02,
+        "regret": 0.005620320423987578,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": 0.018558090993743274,
+        "aipw_policy_value": 0.3724487706729688,
+        "aipw_se": 0.0116990774747078,
+        "treated_frac": 0.441
+      },
+      {
+        "policy": "dr_policy_tree",
+        "cost_ratio": 0.02,
+        "regret": 0.007577174215139891,
+        "oracle_value": 0.02417841141773085,
+        "true_net_uplift_value": 0.01660123720259096,
+        "aipw_policy_value": 0.36399637685597586,
+        "aipw_se": 0.011506386676521707,
+        "treated_frac": 0.35333333333333333
+      },
+      {
+        "policy": "oracle",
+        "cost_ratio": 0.04,
+        "regret": 0.0,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": 0.01697453644634591,
+        "aipw_policy_value": 0.3681624458633532,
+        "aipw_se": 0.011600701474348166,
+        "treated_frac": 0.32133333333333336
+      },
+      {
+        "policy": "treat_none",
+        "cost_ratio": 0.04,
+        "regret": 0.01697453644634591,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": 0.0,
+        "aipw_policy_value": 0.36140561258864085,
+        "aipw_se": 0.011637347972140371,
+        "treated_frac": 0.0
+      },
+      {
+        "policy": "treat_all",
+        "cost_ratio": 0.04,
+        "regret": 0.04789275573722156,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": -0.03091821929087565,
+        "aipw_policy_value": 0.3076878562331924,
+        "aipw_se": 0.011360229778024233,
+        "treated_frac": 1.0
+      },
+      {
+        "policy": "outcome_only",
+        "cost_ratio": 0.04,
+        "regret": 0.02798030981791787,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": -0.011005773371571962,
+        "aipw_policy_value": 0.3442024200430798,
+        "aipw_se": 0.011531650863776204,
+        "treated_frac": 0.32133333333333336
+      },
+      {
+        "policy": "s_learner",
+        "cost_ratio": 0.04,
+        "regret": 0.010378407687543794,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": 0.0065961287588021155,
+        "aipw_policy_value": 0.3595824641030617,
+        "aipw_se": 0.011567991351582152,
+        "treated_frac": 0.19666666666666666
+      },
+      {
+        "policy": "t_learner",
+        "cost_ratio": 0.04,
+        "regret": 0.01775680923536754,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": -0.0007822727890216331,
+        "aipw_policy_value": 0.3490376576322152,
+        "aipw_se": 0.011508370582900964,
+        "treated_frac": 0.38133333333333336
+      },
+      {
+        "policy": "x_learner",
+        "cost_ratio": 0.04,
+        "regret": 0.004173998213799404,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": 0.012800538232546505,
+        "aipw_policy_value": 0.3636252454077852,
+        "aipw_se": 0.011647303481222613,
+        "treated_frac": 0.25133333333333335
+      },
+      {
+        "policy": "dr_learner",
+        "cost_ratio": 0.04,
+        "regret": 0.0035341150543020264,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": 0.013440421392043883,
+        "aipw_policy_value": 0.3638975998781355,
+        "aipw_se": 0.011628527055340789,
+        "treated_frac": 0.2783333333333333
+      },
+      {
+        "policy": "causal_forest_dml",
+        "cost_ratio": 0.04,
+        "regret": 0.006562366731786118,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": 0.01041216971455979,
+        "aipw_policy_value": 0.36142352298995273,
+        "aipw_se": 0.011655264305319005,
+        "treated_frac": 0.2906666666666667
+      },
+      {
+        "policy": "dr_policy_tree",
+        "cost_ratio": 0.04,
+        "regret": 0.007496907127751173,
+        "oracle_value": 0.01697453644634591,
+        "true_net_uplift_value": 0.009477629318594733,
+        "aipw_policy_value": 0.36093450743402405,
+        "aipw_se": 0.01158678026388195,
+        "treated_frac": 0.32366666666666666
+      },
+      {
+        "policy": "oracle",
+        "cost_ratio": 0.06,
+        "regret": 0.0,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": 0.011253497791221399,
+        "aipw_policy_value": 0.3640164954453456,
+        "aipw_se": 0.011697149323995208,
+        "treated_frac": 0.24933333333333332
+      },
+      {
+        "policy": "treat_none",
+        "cost_ratio": 0.06,
+        "regret": 0.011253497791221399,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": 0.0,
+        "aipw_policy_value": 0.36140561258864085,
+        "aipw_se": 0.011637347972140371,
+        "treated_frac": 0.0
+      },
+      {
+        "policy": "treat_all",
+        "cost_ratio": 0.06,
+        "regret": 0.06217171708209704,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": -0.050918219290875644,
+        "aipw_policy_value": 0.2876878562331923,
+        "aipw_se": 0.011360229778024233,
+        "treated_frac": 1.0
+      },
+      {
+        "policy": "outcome_only",
+        "cost_ratio": 0.06,
+        "regret": 0.02595378618440276,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": -0.014700288393181363,
+        "aipw_policy_value": 0.338436836419696,
+        "aipw_se": 0.011482225175163297,
+        "treated_frac": 0.24933333333333332
+      },
+      {
+        "policy": "s_learner",
+        "cost_ratio": 0.06,
+        "regret": 0.007550778829594159,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": 0.0037027189616272408,
+        "aipw_policy_value": 0.35956873187587235,
+        "aipw_se": 0.011625078014600693,
+        "treated_frac": 0.129
+      },
+      {
+        "policy": "t_learner",
+        "cost_ratio": 0.06,
+        "regret": 0.017985738660447476,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": -0.006732240869226075,
+        "aipw_policy_value": 0.3466282090791542,
+        "aipw_se": 0.011572719564810095,
+        "treated_frac": 0.3383333333333333
+      },
+      {
+        "policy": "x_learner",
+        "cost_ratio": 0.06,
+        "regret": 0.0038796262418578542,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": 0.007373871549363545,
+        "aipw_policy_value": 0.361158074036633,
+        "aipw_se": 0.01178619592192731,
+        "treated_frac": 0.179
+      },
+      {
+        "policy": "dr_learner",
+        "cost_ratio": 0.06,
+        "regret": 0.003470157912800912,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": 0.007783339878420487,
+        "aipw_policy_value": 0.36327193294849836,
+        "aipw_se": 0.011751012983230984,
+        "treated_frac": 0.19733333333333333
+      },
+      {
+        "policy": "causal_forest_dml",
+        "cost_ratio": 0.06,
+        "regret": 0.006575751346685946,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": 0.0046777464445354544,
+        "aipw_policy_value": 0.3503620472622291,
+        "aipw_se": 0.011617270249159343,
+        "treated_frac": 0.154
+      },
+      {
+        "policy": "dr_policy_tree",
+        "cost_ratio": 0.06,
+        "regret": 0.008249201805959996,
+        "oracle_value": 0.011253497791221399,
+        "true_net_uplift_value": 0.003004295985261404,
+        "aipw_policy_value": 0.3544611741006908,
+        "aipw_se": 0.01161483187583325,
+        "treated_frac": 0.32366666666666666
+      },
+      {
+        "policy": "oracle",
+        "cost_ratio": 0.08,
+        "regret": 0.0,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": 0.007143147809230096,
+        "aipw_policy_value": 0.3609955051478772,
+        "aipw_se": 0.011622283467025249,
+        "treated_frac": 0.16366666666666665
+      },
+      {
+        "policy": "treat_none",
+        "cost_ratio": 0.08,
+        "regret": 0.007143147809230096,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": 0.0,
+        "aipw_policy_value": 0.36140561258864085,
+        "aipw_se": 0.011637347972140371,
+        "treated_frac": 0.0
+      },
+      {
+        "policy": "treat_all",
+        "cost_ratio": 0.08,
+        "regret": 0.07806136710010574,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": -0.07091821929087565,
+        "aipw_policy_value": 0.26768785623319236,
+        "aipw_se": 0.011360229778024233,
+        "treated_frac": 1.0
+      },
+      {
+        "policy": "outcome_only",
+        "cost_ratio": 0.08,
+        "regret": 0.02083214103873449,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": -0.013688993229504398,
+        "aipw_policy_value": 0.3459642762147879,
+        "aipw_se": 0.011537100908509346,
+        "treated_frac": 0.16366666666666665
+      },
+      {
+        "policy": "s_learner",
+        "cost_ratio": 0.08,
+        "regret": 0.005098623488063215,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": 0.0020445243211668807,
+        "aipw_policy_value": 0.3566463390797198,
+        "aipw_se": 0.01162085683432867,
+        "treated_frac": 0.08566666666666667
+      },
+      {
+        "policy": "t_learner",
+        "cost_ratio": 0.08,
+        "regret": 0.018504550486257994,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": -0.011361402677027897,
+        "aipw_policy_value": 0.3434550221137198,
+        "aipw_se": 0.011551859874702402,
+        "treated_frac": 0.29833333333333334
+      },
+      {
+        "policy": "x_learner",
+        "cost_ratio": 0.08,
+        "regret": 0.003625548226205449,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": 0.0035175995830246465,
+        "aipw_policy_value": 0.3593640955882759,
+        "aipw_se": 0.011701142187967738,
+        "treated_frac": 0.11466666666666667
+      },
+      {
+        "policy": "dr_learner",
+        "cost_ratio": 0.08,
+        "regret": 0.0032627536437560157,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": 0.0038803941654740803,
+        "aipw_policy_value": 0.3613987455996043,
+        "aipw_se": 0.011730194592587085,
+        "treated_frac": 0.139
+      },
+      {
+        "policy": "causal_forest_dml",
+        "cost_ratio": 0.08,
+        "regret": 0.005571117499086791,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": 0.0015720303101433044,
+        "aipw_policy_value": 0.35410137244086765,
+        "aipw_se": 0.011620675470501642,
+        "treated_frac": 0.05633333333333333
+      },
+      {
+        "policy": "dr_policy_tree",
+        "cost_ratio": 0.08,
+        "regret": 0.009174658314866382,
+        "oracle_value": 0.007143147809230096,
+        "true_net_uplift_value": -0.0020315105056362853,
+        "aipw_policy_value": 0.3505789889909193,
+        "aipw_se": 0.011692795849109096,
+        "treated_frac": 0.28633333333333333
+      }
+    ]
+  }
+}

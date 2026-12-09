@@ -1,9 +1,10 @@
 # Uplift Benchmark Report
 
-- git_sha: `f4b6ca390cef3e3acd2bd82ec99c28d585c6d3d64cde9f28228e5ef07328dc73`
+- git_sha: `5968cef3352cb08e1ee1da2d3627d5cc50f4b66a`
 - protocol: `causal-platform-v2`
 - ordering_ok: `True`
 - known_propensity: `0.8500`
+- srm_expected_ratio: `0.8500`
 
 ## A/B report (full dataset)
 
@@ -13,7 +14,7 @@
 - relative lift: 59.45%
 - p-value: 0.000e+00
 
-## Test metrics (frozen, single read)
+## Test metrics (frozen, single read — all seeds)
 
 | model | seed | AUUC | Qini | uplift@20 | ipw@20 | dr@20 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -37,30 +38,50 @@
 | dr_xgboost | 0.0 | 0.0010 | 1079.92 | 0.0048 | 0.00303 | 0.00299 |
 | dr_xgboost | 1.0 | 0.0010 | 1079.99 | 0.0048 | 0.00303 | 0.00299 |
 | dr_xgboost | 2.0 | 0.0010 | 1080.12 | 0.0048 | 0.00303 | 0.00299 |
-| x_learner | 0.0 | 0.0010 | 1049.15 | 0.0049 | 0.00303 | 0.00298 |
-| x_learner | 1.0 | 0.0010 | 918.47 | 0.0046 | 0.00296 | 0.00293 |
-| x_learner | 2.0 | 0.0009 | 816.76 | 0.0042 | 0.00288 | 0.00286 |
-| r_learner | 0.0 | 0.0009 | 704.61 | 0.0043 | 0.00284 | 0.00282 |
-| r_learner | 1.0 | 0.0007 | 339.63 | 0.0030 | 0.00256 | 0.00256 |
-| r_learner | 2.0 | 0.0007 | 352.44 | 0.0029 | 0.00251 | 0.00251 |
-| linear_dml | 0.0 | 0.0010 | 1065.02 | 0.0049 | 0.00303 | 0.00302 |
-| linear_dml | 1.0 | 0.0010 | 971.95 | 0.0046 | 0.00297 | 0.00296 |
-| linear_dml | 2.0 | 0.0010 | 998.45 | 0.0047 | 0.00300 | 0.00299 |
-| nonparam_dml | 0.0 | 0.0008 | 653.44 | 0.0041 | 0.00279 | 0.00280 |
-| nonparam_dml | 1.0 | 0.0008 | 567.49 | 0.0039 | 0.00277 | 0.00277 |
-| nonparam_dml | 2.0 | 0.0007 | 347.23 | 0.0030 | 0.00255 | 0.00255 |
-| causal_forest_dml | 0.0 | 0.0010 | 1120.21 | 0.0051 | 0.00306 | 0.00305 |
-| causal_forest_dml | 1.0 | 0.0010 | 1125.23 | 0.0050 | 0.00304 | 0.00303 |
-| causal_forest_dml | 2.0 | 0.0010 | 1086.85 | 0.0050 | 0.00304 | 0.00303 |
+| x_learner | 0.0 | 0.0010 | 961.34 | 0.0046 | 0.00296 | 0.00289 |
+| x_learner | 1.0 | 0.0010 | 915.27 | 0.0046 | 0.00295 | 0.00289 |
+| x_learner | 2.0 | 0.0010 | 993.17 | 0.0046 | 0.00298 | 0.00293 |
+| r_learner | 0.0 | 0.0009 | 704.61 | 0.0043 | 0.00284 | 0.00285 |
+| r_learner | 1.0 | 0.0007 | 339.63 | 0.0030 | 0.00256 | 0.00264 |
+| r_learner | 2.0 | 0.0007 | 352.44 | 0.0029 | 0.00251 | 0.00258 |
+| linear_dml | 0.0 | 0.0010 | 1065.02 | 0.0049 | 0.00303 | 0.00295 |
+| linear_dml | 1.0 | 0.0010 | 971.95 | 0.0046 | 0.00297 | 0.00291 |
+| linear_dml | 2.0 | 0.0010 | 998.45 | 0.0047 | 0.00300 | 0.00294 |
+| nonparam_dml | 0.0 | 0.0008 | 653.44 | 0.0041 | 0.00279 | 0.00281 |
+| nonparam_dml | 1.0 | 0.0008 | 567.49 | 0.0039 | 0.00277 | 0.00274 |
+| nonparam_dml | 2.0 | 0.0007 | 347.23 | 0.0030 | 0.00255 | 0.00260 |
+| causal_forest_dml | 0.0 | 0.0010 | 1120.21 | 0.0051 | 0.00306 | 0.00300 |
+| causal_forest_dml | 1.0 | 0.0010 | 1125.23 | 0.0050 | 0.00304 | 0.00292 |
+| causal_forest_dml | 2.0 | 0.0010 | 1086.85 | 0.0050 | 0.00304 | 0.00299 |
+
+## Multi-seed summary (mean +/- std across all seeds)
+
+| model | n_seeds | AUUC mean | AUUC std | Qini mean | Qini std |
+| --- | --- | --- | --- | --- | --- |
+| treat_none | 1 | n/a | n/a | n/a | n/a |
+| treat_all | 1 | n/a | n/a | n/a | n/a |
+| random | 3 | 0.0006 | 0.0000 | -21.68 | 44.13 |
+| outcome_only | 1 | 0.0010 | 0.0000 | 1080.27 | 0.00 |
+| s_learner_logistic | 1 | 0.0010 | 0.0000 | 1080.65 | 0.00 |
+| t_learner_logistic | 1 | 0.0010 | 0.0000 | 1097.72 | 0.00 |
+| dr_logistic | 3 | 0.0010 | 0.0000 | 1078.39 | 0.22 |
+| s_learner_xgb_d4_lr0.05 | 3 | 0.0011 | 0.0000 | 1136.50 | 12.00 |
+| t_learner_xgb_d4_lr0.05 | 3 | 0.0009 | 0.0000 | 841.04 | 34.28 |
+| dr_xgboost | 3 | 0.0010 | 0.0000 | 1080.01 | 0.10 |
+| x_learner | 3 | 0.0010 | 0.0000 | 956.59 | 39.17 |
+| r_learner | 3 | 0.0008 | 0.0001 | 465.56 | 207.12 |
+| linear_dml | 3 | 0.0010 | 0.0000 | 1011.81 | 47.95 |
+| nonparam_dml | 3 | 0.0008 | 0.0001 | 522.72 | 157.94 |
+| causal_forest_dml | 3 | 0.0010 | 0.0000 | 1110.76 | 20.86 |
 
 ## v2 Experimentation & Causal Pillars
 
 - protocol: `causal-platform-v2`
-- artifacts: experimentation_audit.json, dowhy_refutation.json, semi_synthetic_pehe.json, policy_frontier.json
+- artifacts: experimentation_audit.json, dowhy_refutation.json, semi_synthetic_pehe.json, policy_frontier.json, synthetic_causal_lab.json
 
 ### Experimentation audit
 
-- SRM p-value: 1.000e+00
+- SRM p-value (vs design ratio): 9.990e-01
 - CUPED variance reduction: 0.109
 - CUPED effective-n multiplier: 1.12
 
@@ -69,8 +90,16 @@
 - backdoor subset of pre-treatment: `True`
 - n backdoor vars: 12
 
-### Semi-synthetic CATE recovery
+### Semi-synthetic CATE recovery (strictly out-of-sample)
 
-- dgp1_sleeping_dogs: best PEHE 0.0041 (CausalForestDML)
-- dgp2_confounded: best PEHE 0.0022 (CausalForestDML)
-- dgp3_sparse_cate: best PEHE 0.0039 (X)
+- dgp1_sleeping_dogs: best OOS PEHE 0.0048 (CausalForestDML)
+- dgp2_confounded: best OOS PEHE 0.0039 (CausalForestDML)
+- dgp3_sparse_cate: best OOS PEHE 0.0052 (S)
+
+### Controlled Synthetic Causal Lab
+
+- True ATE: 0.0070
+- RCT diff-in-means: n/a
+- Naive observational (confounded): n/a
+- Observational AIPW (adjusted): n/a
+- Unobserved confounding AIPW: n/a

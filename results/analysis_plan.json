@@ -6,7 +6,7 @@
     "seed": 0
   },
   "calibration_bins": 10,
-  "data_manifest_sha256": "5f9dfd08082a164d6282fdcce95c46f330f8a45aa3b5b9b0fe617e8bb10fd95a",
+  "data_manifest_sha256": "f8653ccbb6eebd704d73e98b9e8b87b4a903c97a2d88e5fb8c2603eaf4896c32",
   "estimand_note": "risk_difference is in percentage points; relative_lift is a relative percent change vs control. They are not interchangeable.",
   "estimands": [
     "risk_difference",
@@ -23,42 +23,173 @@
     "tie_handling": "curves evaluated at distinct-score block boundaries with linear connection; cutoff metrics interpolate cumulative weighted sums inside straddling tie blocks",
     "uplift_at_k": "treated-minus-control conversion in top-k by score"
   },
+  "policy_config": {
+    "cost_value_ratios": [
+      0.0,
+      0.0005,
+      0.001,
+      0.0015,
+      0.002,
+      0.003
+    ],
+    "dr_policy_tree_cost_sensitive": true,
+    "dr_policy_tree_depths": [
+      2,
+      3,
+      4
+    ]
+  },
   "primary_outcome": "conversion",
   "protocol_version": "uplift-benchmark-v1",
+  "run_v2": true,
   "seeds": [
     0,
     1,
     2
   ],
   "selected_configs": {
+    "causal_forest_dml": {
+      "family": "causal_forest_dml",
+      "kind": "ranking",
+      "name": "causal_forest_dml",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
     "dr_logistic": {
-      "name": "dr_logistic"
+      "family": "dr_logistic",
+      "kind": "ranking",
+      "name": "dr_logistic",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "dr_xgboost": {
+      "family": "dr_xgb",
+      "kind": "ranking",
+      "name": "dr_xgboost",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "linear_dml": {
+      "family": "linear_dml",
+      "kind": "ranking",
+      "name": "linear_dml",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "nonparam_dml": {
+      "family": "nonparam_dml",
+      "kind": "ranking",
+      "name": "nonparam_dml",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
     },
     "outcome_only": {
-      "name": "outcome_only"
+      "family": "baseline",
+      "kind": "ranking",
+      "name": "outcome_only",
+      "seeds": [
+        null
+      ]
+    },
+    "r_learner": {
+      "family": "r_learner",
+      "kind": "ranking",
+      "name": "r_learner",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
     },
     "random": {
-      "name": "random"
+      "family": "baseline",
+      "kind": "ranking",
+      "name": "random",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
     },
     "s_learner_logistic": {
-      "name": "s_learner_logistic"
+      "family": "s_logistic",
+      "kind": "ranking",
+      "name": "s_learner_logistic",
+      "seeds": [
+        null
+      ]
     },
-    "s_xgb": {
-      "name": "s_learner_xgb_d4_lr0.05"
+    "s_learner_xgb_d4_lr0.05": {
+      "family": "s_xgb",
+      "kind": "ranking",
+      "name": "s_learner_xgb_d4_lr0.05",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
     },
     "t_learner_logistic": {
-      "name": "t_learner_logistic"
+      "family": "t_logistic",
+      "kind": "ranking",
+      "name": "t_learner_logistic",
+      "seeds": [
+        null
+      ]
     },
-    "t_xgb": {
-      "name": "t_learner_xgb_d4_lr0.05"
+    "t_learner_xgb_d4_lr0.05": {
+      "family": "t_xgb",
+      "kind": "ranking",
+      "name": "t_learner_xgb_d4_lr0.05",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
     },
     "treat_all": {
-      "name": "treat_all"
+      "family": "baseline",
+      "kind": "const_policy",
+      "name": "treat_all",
+      "seeds": [
+        null
+      ]
     },
     "treat_none": {
-      "name": "treat_none"
+      "family": "baseline",
+      "kind": "const_policy",
+      "name": "treat_none",
+      "seeds": [
+        null
+      ]
+    },
+    "x_learner": {
+      "family": "x_learner",
+      "kind": "ranking",
+      "name": "x_learner",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
     }
   },
+  "srm_expected_ratio": 0.85,
   "targeting_budgets": [
     0.1,
     0.2,

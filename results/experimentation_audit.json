@@ -4,9 +4,9 @@
     "n_total": 8387755,
     "n_treated": 7129593,
     "observed_ratio": 0.8500001490267658,
-    "expected_ratio": 0.8500001490267658,
-    "chi2_stat": 0.0,
-    "p_value": 1.0,
+    "expected_ratio": 0.85,
+    "chi2_stat": 1.4610467240238685e-06,
+    "p_value": 0.9990355671200761,
     "srm_detected": false
   },
   "covariate_balance": {
@@ -149,13 +149,13 @@
     "effective_n_multiplier": 1.1227168247172614
   },
   "cupac_lin": {
-    "ate": 0.0009453317330577283,
-    "se": 0.00028285901061425063,
-    "ci_low": 0.00039093825955116427,
-    "ci_high": 0.0014997252065642925,
-    "variance_reduction": 0.029441471011520726,
-    "ci_width_reduction": 0.014830718263508014,
-    "effective_n_multiplier": 1.03033456523452
+    "ate": 0.0008787828347434958,
+    "se": 0.00028629691976146,
+    "ci_low": 0.0003176511831262806,
+    "ci_high": 0.001439914486360711,
+    "variance_reduction": 0.005705480736916013,
+    "ci_width_reduction": 0.0028568289471430086,
+    "effective_n_multiplier": 1.0057382200408231
   },
   "aa_placebo": {
     "method": "cuped",
