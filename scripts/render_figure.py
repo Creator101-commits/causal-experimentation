@@ -1,10 +1,6 @@
 """Render image.png from the committed results/ benchmark outputs.
 
-Panels: (a) Qini curves for every learner plus the random line, (b)
-cumulative uplift gain for every learner plus the random mean, (c)
-uplift@k with bootstrap CIs, (d) calibration for the top-3 learners,
-(e) DR policy gain vs random, (f) A/B effect on the full dataset,
-(g) observed uplift by predicted-uplift decile for the best learner.
+V2: allocation, balance, variance reduction, PEHE, policy value and sequential error.
 
 Requires Matplotlib; run with
 `uv run --with matplotlib python scripts/render_figure.py`.
@@ -720,7 +716,9 @@ def _render_v2() -> None:
     ratios = np.asarray(alloc.get("treatment_ratio", [0.15, 0.5, 0.85]), dtype=float)
     eff = np.asarray(alloc.get("efficiency", ratios * (1 - ratios) / 0.25), dtype=float)
     style(a1, "a", "Allocation efficiency", xlabel="treatment share", ylabel="relative efficiency")
-    a1.plot(ratios, eff, color=BLUE, lw=1.8, marker="o", ms=4, label="efficiency")
+    grid = np.linspace(0.05, 0.95, 91)
+    a1.plot(grid, 4 * grid * (1 - grid), color=BLUE, lw=1.8)
+    a1.plot(ratios, eff, "o", color=BLUE, ms=4)
     a1.axhline(1.0, color=GRAY, lw=0.8, ls="--")
     a1.axvline(0.85, color=CORAL, lw=0.8, ls=":")
     a1.legend(
@@ -800,14 +798,13 @@ def _render_v2() -> None:
                 by_cr.setdefault(label, {})[cr] = float(r["policy_value"])
             elif pol == "dr_policy_tree" and mod == "depth_3":
                 by_cr.setdefault("DRTree d3", {})[cr] = float(r["policy_value"])
-            elif pol == "cate_threshold":
-                cur = by_cr.setdefault("Best CATE", {}).get(cr, -1e18)
-                by_cr["Best CATE"][cr] = max(cur, float(r["policy_value"]))
+            elif pol == "cate_threshold" and mod == "t_learner_logistic":
+                by_cr.setdefault("Logistic T", {})[cr] = float(r["policy_value"])
         palette = {
             "Treat none": (GRAY, "--"),
             "Treat all": (CORAL, "-."),
             "DRTree d3": (AMBER, "-"),
-            "Best CATE": (BLUE, "-"),
+            "Logistic T": (BLUE, "-"),
         }
         all_ys: list[float] = []
         plotted: list[tuple[list[float], list[float], str]] = []

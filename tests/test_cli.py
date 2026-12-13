@@ -14,7 +14,7 @@ runner = CliRunner()
 def test_cli_version() -> None:
     res = runner.invoke(app, ["version"])
     assert res.exit_code == 0
-    assert "0.1.0" in res.output
+    assert "0.2.0" in res.output
 
 
 def test_cli_power() -> None:

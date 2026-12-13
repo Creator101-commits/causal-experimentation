@@ -10,7 +10,7 @@ from uplift.experimentation.power import PowerResult
 def format_ab_test_table(result: ABTestResult) -> str:
     """Format A/B test results as a markdown table."""
     ci_str = (
-        f"+{result.absolute_lift * 100:.3f}% "
+        f"{result.absolute_lift * 100:+.3f}% "
         f"[{result.ci_lower * 100:.3f}%, {result.ci_upper * 100:.3f}%]"
     )
     lines = [
@@ -19,7 +19,7 @@ def format_ab_test_table(result: ABTestResult) -> str:
         (
             f"| Conversion Rate | {result.control_rate * 100:.2f}% (N={result.n_control}) | "
             f"{result.treated_rate * 100:.2f}% (N={result.n_treated}) | "
-            f"{ci_str} | +{result.relative_lift * 100:.2f}% | {result.p_value:.4e} |"
+            f"{ci_str} | {result.relative_lift * 100:+.2f}% | {result.p_value:.4e} |"
         ),
     ]
     return "\n".join(lines)

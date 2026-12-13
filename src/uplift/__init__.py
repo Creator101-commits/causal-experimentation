@@ -13,7 +13,7 @@ from uplift.models.doubly_robust import DoublyRobustLearner
 from uplift.models.s_learner import SLearner
 from uplift.models.t_learner import TLearner
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "ABTestAnalyzer",

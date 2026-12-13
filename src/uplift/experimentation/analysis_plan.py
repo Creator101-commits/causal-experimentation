@@ -1,8 +1,7 @@
 """Frozen analysis plan for the uplift benchmark.
 
 The plan is written to ``analysis_plan.json`` before any test read and
-its SHA-256 is recorded in the run manifest, mirroring the frozen-protocol
-pattern used by the recommender benchmark.
+its SHA-256 is recorded in the run manifest.
 """
 
 from __future__ import annotations
@@ -89,7 +88,7 @@ def plan_sha256(plan: dict[str, Any]) -> str:
 
 
 def write_analysis_plan(plan: dict[str, Any], path: Path) -> str:
-    """Write the plan JSON and return its sha256 plus write epoch (ns)."""
+    """Write the plan JSON and return its sha256."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(plan, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return plan_sha256(plan)

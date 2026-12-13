@@ -54,6 +54,59 @@
 | causal_forest_dml | 1.0 | 0.0010 | 1125.23 | 0.0050 | 0.00304 | 0.00292 |
 | causal_forest_dml | 2.0 | 0.0010 | 1086.85 | 0.0050 | 0.00304 | 0.00299 |
 
+## Paired Poisson Bootstrap Differences (Seed 0, 500 resamples)
+
+| Contrast | Mean | 95% CI | Crosses zero |
+|---|---:|---|---|
+| random_minus_outcome_only_auuc | -0.000481 | [-0.000564, -0.000404] | False |
+| random_minus_outcome_only_qini | -1152.35 | [-1352.22, -968.29] | False |
+| random_minus_t_learner_logistic_auuc | -0.000488 | [-0.000574, -0.000412] | False |
+| random_minus_t_learner_logistic_qini | -1169.58 | [-1376.34, -990.68] | False |
+| outcome_only_minus_t_learner_logistic_auuc | -0.000007 | [-0.000017, +0.000003] | True |
+| outcome_only_minus_t_learner_logistic_qini | -17.23 | [-41.45, +5.88] | True |
+| s_learner_logistic_minus_outcome_only_auuc | +0.000000 | [-0.000000, +0.000001] | True |
+| s_learner_logistic_minus_outcome_only_qini | +0.39 | [-0.54, +1.41] | True |
+| s_learner_logistic_minus_t_learner_logistic_auuc | -0.000007 | [-0.000017, +0.000003] | True |
+| s_learner_logistic_minus_t_learner_logistic_qini | -16.84 | [-41.20, +5.79] | True |
+| t_learner_logistic_minus_outcome_only_auuc | +0.000007 | [-0.000003, +0.000017] | True |
+| t_learner_logistic_minus_outcome_only_qini | +17.23 | [-5.88, +41.45] | True |
+| dr_logistic_minus_outcome_only_auuc | -0.000002 | [-0.000013, +0.000010] | True |
+| dr_logistic_minus_outcome_only_qini | -2.50 | [-28.48, +25.99] | True |
+| dr_logistic_minus_t_learner_logistic_auuc | -0.000009 | [-0.000025, +0.000006] | True |
+| dr_logistic_minus_t_learner_logistic_qini | -19.73 | [-57.99, +16.03] | True |
+| s_learner_xgb_d4_lr0.05_minus_outcome_only_auuc | +0.000018 | [-0.000002, +0.000037] | True |
+| s_learner_xgb_d4_lr0.05_minus_outcome_only_qini | +41.88 | [-4.67, +88.18] | True |
+| s_learner_xgb_d4_lr0.05_minus_t_learner_logistic_auuc | +0.000011 | [-0.000010, +0.000032] | True |
+| s_learner_xgb_d4_lr0.05_minus_t_learner_logistic_qini | +24.64 | [-25.80, +74.03] | True |
+| t_learner_xgb_d4_lr0.05_minus_outcome_only_auuc | -0.000118 | [-0.000180, -0.000057] | False |
+| t_learner_xgb_d4_lr0.05_minus_outcome_only_qini | -282.67 | [-429.45, -135.43] | False |
+| t_learner_xgb_d4_lr0.05_minus_t_learner_logistic_auuc | -0.000125 | [-0.000187, -0.000063] | False |
+| t_learner_xgb_d4_lr0.05_minus_t_learner_logistic_qini | -299.91 | [-448.02, -150.00] | False |
+| dr_xgboost_minus_outcome_only_auuc | -0.000001 | [-0.000012, +0.000011] | True |
+| dr_xgboost_minus_outcome_only_qini | -1.07 | [-27.11, +26.97] | True |
+| dr_xgboost_minus_t_learner_logistic_auuc | -0.000008 | [-0.000024, +0.000007] | True |
+| dr_xgboost_minus_t_learner_logistic_qini | -18.31 | [-56.42, +17.80] | True |
+| x_learner_minus_outcome_only_auuc | -0.000050 | [-0.000087, -0.000011] | False |
+| x_learner_minus_outcome_only_qini | -119.47 | [-206.62, -26.14] | False |
+| x_learner_minus_t_learner_logistic_auuc | -0.000057 | [-0.000095, -0.000017] | False |
+| x_learner_minus_t_learner_logistic_qini | -136.70 | [-227.69, -40.68] | False |
+| r_learner_minus_outcome_only_auuc | -0.000160 | [-0.000226, -0.000097] | False |
+| r_learner_minus_outcome_only_qini | -381.40 | [-537.57, -231.48] | False |
+| r_learner_minus_t_learner_logistic_auuc | -0.000167 | [-0.000229, -0.000105] | False |
+| r_learner_minus_t_learner_logistic_qini | -398.63 | [-546.79, -251.25] | False |
+| linear_dml_minus_outcome_only_auuc | -0.000007 | [-0.000023, +0.000011] | True |
+| linear_dml_minus_outcome_only_qini | -15.29 | [-54.08, +25.82] | True |
+| linear_dml_minus_t_learner_logistic_auuc | -0.000014 | [-0.000033, +0.000005] | True |
+| linear_dml_minus_t_learner_logistic_qini | -32.52 | [-77.83, +12.23] | True |
+| nonparam_dml_minus_outcome_only_auuc | -0.000181 | [-0.000242, -0.000127] | False |
+| nonparam_dml_minus_outcome_only_qini | -432.10 | [-575.78, -302.38] | False |
+| nonparam_dml_minus_t_learner_logistic_auuc | -0.000188 | [-0.000247, -0.000132] | False |
+| nonparam_dml_minus_t_learner_logistic_qini | -449.33 | [-589.04, -313.30] | False |
+| causal_forest_dml_minus_outcome_only_auuc | +0.000017 | [+0.000004, +0.000030] | False |
+| causal_forest_dml_minus_outcome_only_qini | +39.00 | [+8.93, +70.43] | False |
+| causal_forest_dml_minus_t_learner_logistic_auuc | +0.000010 | [-0.000008, +0.000026] | True |
+| causal_forest_dml_minus_t_learner_logistic_qini | +21.77 | [-20.13, +60.90] | True |
+
 ## Multi-seed summary (mean +/- std across all seeds)
 
 | model | n_seeds | AUUC mean | AUUC std | Qini mean | Qini std |
@@ -99,7 +152,11 @@
 ### Controlled Synthetic Causal Lab
 
 - True ATE: 0.0070
-- RCT diff-in-means: n/a
-- Naive observational (confounded): n/a
-- Observational AIPW (adjusted): n/a
-- Unobserved confounding AIPW: n/a
+- rct_diff_in_means: 0.0119
+- obs_naive: -0.1554
+- obs_ipw: 0.0178
+- obs_aipw: 0.0030
+- obs_linear_dml: 0.0142
+- obs_causal_forest_dml: 0.0133
+- rct_collider_biased: -0.2514
+- obs_collider_biased: -0.2440

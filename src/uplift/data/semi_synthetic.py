@@ -142,7 +142,6 @@ def _tau_dgp1(X: np.ndarray) -> np.ndarray:
     s = _persuadability_score(X)
     q20, q45 = np.quantile(s, [0.20, 0.45])
     smin, smax = float(s.min()), float(s.max())
-    span = max(smax - smin, 1e-12)
 
     tau = np.empty(len(X), dtype=np.float64)
     neg = s <= q20
@@ -150,7 +149,7 @@ def _tau_dgp1(X: np.ndarray) -> np.ndarray:
     pos = s > q45
 
     # Strictly negative sleeping dogs: -0.010 .. -0.004.
-    u_neg = (s[neg] - smin) / span
+    u_neg = (q20 - s[neg]) / max(q20 - smin, 1e-12)
     tau[neg] = -(0.004 + 0.006 * u_neg)
     # Near-zero band: tiny non-negative effects in [0, ~0.0016] so that
     # strictly negative tau is exactly the 20% sleeping-dog region.
@@ -158,7 +157,7 @@ def _tau_dgp1(X: np.ndarray) -> np.ndarray:
     width = max(q45 - q20, 1e-12)
     tau[mid] = 0.0008 * (1.0 + np.tanh(4.0 * (s[mid] - center) / width))
     # Positive persuadables: +0.004 .. +0.012.
-    pmax = max(float(s[pos].max()), q45 + 1e-12)
+    pmax = max(smax, q45 + 1e-12)
     u_pos = (s[pos] - q45) / max(pmax - q45, 1e-12)
     tau[pos] = 0.004 + 0.008 * u_pos
     return tau
@@ -211,7 +210,7 @@ def _assemble(
         X=X,
         W=W,
         y=y,
-        tau_true=tau,
+        tau_true=mu1 - mu0,
         mu0_true=mu0,
         mu1_true=mu1,
         propensity_true=e,

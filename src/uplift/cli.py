@@ -271,13 +271,13 @@ def ab_audit(
     X, W, y, _ = _dgp_arrays(dgp, samples, seed)
     y_bin = (y > np.median(y)).astype(int) if y.max() > 1.5 else (y > 0.5).astype(int)
     feat = [f"f{i}" for i in range(X.shape[1])]
-    srm = srm_check(W, expected_ratio=0.85)
+    srm = None if dgp == "dgp2" else srm_check(W, expected_ratio=0.5 if dgp == "dgp3" else 0.85)
     bal = covariate_balance_audit(X, W, feature_names=feat, max_rows=20000)
     welch = welch_t_test(y_bin.astype(float), W)
     result = {
         "dgp": dgp,
         "n": int(len(W)),
-        "srm": {k: (float(v) if isinstance(v, (int, float)) else v) for k, v in vars(srm).items()},
+        "srm": vars(srm) if srm else {"not_applicable": "observational assignment"},
         "balance": {
             "max_abs_smd": float(bal.max_abs_smd),
             "mean_ks_stat": float(bal.mean_ks_stat),
@@ -451,17 +451,13 @@ def policy(
     learner = TLearner()
     learner.fit(X[tr], W[tr], y[tr])
     tau_te = learner.predict_uplift(X[te])
-    mu0_tr = learner._mu0.predict(X[tr]) if hasattr(learner, "_mu0") else np.zeros(len(tr))
-    mu1_tr = learner._mu1.predict(X[tr]) if hasattr(learner, "_mu1") else np.zeros(len(tr))
-    mu0_te = learner._mu0.predict(X[te]) if hasattr(learner, "_mu0") else np.zeros(len(te))
-    mu1_te = learner._mu1.predict(X[te]) if hasattr(learner, "_mu1") else np.zeros(len(te))
-    propensity = np.full(len(te), 0.85)
+    mu0_te, mu1_te = learner.predict_outcomes(X[te])
 
     frontier = cost_sensitive_policy_frontier(
         y[tr], W[tr], X[tr], y[te], W[te], X[te],
         tau_by_model={"t_learner": tau_te},
-        mu0_tr=mu0_tr, mu1_tr=mu1_tr, mu0_te=mu0_te, mu1_te=mu1_te,
-        propensity=propensity,
+        mu0_te=mu0_te, mu1_te=mu1_te,
+        propensity=d.propensity_true[te], propensity_tr=d.propensity_true[tr],
     )
     tau_true_te = np.asarray(d.tau_true).ravel()[te]
     regret = exact_policy_regret(tau_true_te, (tau_te > 0).astype(int))

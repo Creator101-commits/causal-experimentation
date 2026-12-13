@@ -18,9 +18,9 @@ from uplift.causal.policy import (
 def _simulate_policy_data(seed: int = 0, n: int = 4000):
     rng = np.random.default_rng(seed)
     X = rng.normal(size=(n, 6))
-    e = np.full(n, 0.5)
+    e = 1 / (1 + np.exp(-0.8 * X[:, 0]))
     tau = 0.05 + 0.1 * (X[:, 0] > 0)
-    mu0 = 0.1 + 0.05 * X[:, 1]
+    mu0 = np.clip(0.1 + 0.05 * X[:, 1], 0, 0.8)
     mu1 = mu0 + tau
     W = rng.binomial(1, e).astype(int)
     p = np.where(W == 1, mu1, mu0)
@@ -48,7 +48,8 @@ def test_aipw_double_robustness_wrong_propensity() -> None:
     act = (tau > 0.08).astype(float)
     res = aipw_policy_value_with_se(y, W, act, mu0, mu1, e_wrong)
     # With correct mu0/mu1 the AIPW value is consistent regardless of e.
-    assert np.isfinite(res["policy_value"])
+    assert np.std(e_true) > 0.1
+    assert abs(res["policy_value"] - np.mean(np.where(act, mu1, mu0))) < 0.03
     assert res["se"] > 0
 
 
@@ -73,7 +74,6 @@ def test_cost_sensitive_frontier_runs() -> None:
         y_tr=y[:n_te], W_tr=W[:n_te], X_tr=X[:n_te],
         y_te=y[n_te:], W_te=W[n_te:], X_te=X[n_te:],
         tau_by_model=tau_by_model,
-        mu0_tr=mu0[:n_te], mu1_tr=mu1[:n_te],
         mu0_te=mu0[n_te:], mu1_te=mu1[n_te:],
         propensity=0.5,
         cost_ratios=crs,
@@ -142,13 +142,21 @@ def test_run_benchmark_v2_artifacts(tmp_path: Path) -> None:
         "analysis_plan.json", "manifest.json", "metrics.json",
         "test_metrics.csv", "report.md",
         "experimentation_audit.json", "dowhy_refutation.json",
-        "semi_synthetic_pehe.json", "policy_frontier.json",
+        "semi_synthetic_pehe.json", "policy_frontier.json", "synthetic_causal_lab.json",
     ):
         assert (out / fname).exists(), fname
+    policy = json.loads((out / "policy_frontier.json").read_text())
+    assert policy["aipw_reference"]["model"] == "t_learner_logistic"
+    assert policy["exact_regret"]["regret"] > 0
+    assert all(row["model"] != "outcome_only" for row in policy["frontier"]["frontier"])
+    audit = json.loads((out / "dowhy_refutation.json").read_text())
+    assert audit["cinelli_hazlett"]["se"] == pytest.approx(audit["refutations"]["se"])
+    report = (out / "report.md").read_text().split("### Controlled Synthetic Causal Lab")[1]
+    assert "obs_aipw" in report and "n/a" not in report
     # Zero "error" keys recursively across the JSON artifacts.
     for fname in (
         "experimentation_audit.json", "dowhy_refutation.json",
-        "semi_synthetic_pehe.json", "policy_frontier.json",
+        "semi_synthetic_pehe.json", "policy_frontier.json", "synthetic_causal_lab.json",
     ):
         payload = json.loads((out / fname).read_text())
 

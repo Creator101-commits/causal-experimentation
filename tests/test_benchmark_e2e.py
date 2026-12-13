@@ -157,6 +157,7 @@ def test_end_to_end_benchmark_fixture(tmp_path: Path) -> None:
     assert "policy_gains" in metrics["bootstrap"]
     # Paired diffs keep every reference model, not only the last one.
     diffs = metrics["bootstrap"]["paired_diffs"]["s_learner_logistic"]
+    assert "Paired Poisson Bootstrap Differences" in (out / "report.md").read_text()
     assert "s_learner_logistic_minus_outcome_only_auuc" in diffs
     assert "s_learner_logistic_minus_t_learner_logistic_auuc" in diffs
     assert "s_learner_logistic_minus_outcome_only_qini" in diffs

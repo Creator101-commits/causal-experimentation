@@ -1,4 +1,4 @@
-"""Paired bootstrap confidence intervals for uplift evaluation."""
+"""Standalone single-model multinomial bootstrap confidence intervals for uplift evaluation."""
 
 from __future__ import annotations
 

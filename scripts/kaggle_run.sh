@@ -2,13 +2,17 @@
 # Archive the source tree, version the private Kaggle source dataset, push the
 # kernel, poll until it finishes, and download outputs to artifacts/kaggle/<ts>/.
 # Kernel and dataset ids come from kaggle/kernel-metadata.json so this script
-# is portable across repos. Works with or without a .git directory: when git is
-# absent the tree is hashed into a deterministic source digest instead of a SHA.
+# is portable across repos. Only committed sources are accepted.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
+
+if [[ -n "$(git status --porcelain)" ]] || ! git rev-parse --verify HEAD >/dev/null 2>&1; then
+  echo "Benchmark requires a clean Git checkout at a committed revision." >&2
+  exit 1
+fi
 
 KAGGLE_BIN="${KAGGLE_BIN:-$HOME/.local/bin/kaggle}"
 SMOKE=0
@@ -30,50 +34,15 @@ TS="$(date +%Y%m%d-%H%M%S)"
 OUT_DIR="artifacts/kaggle/${TS}"
 PROPAGATION_WAIT="${KAGGLE_PROPAGATION_WAIT:-300}"
 
-# Resolve the source identity: git SHA when a repo is present, otherwise a
-# deterministic digest over the packaged files so stale mounts are still caught.
-SHA=""
-if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  SHA="$(git rev-parse HEAD)"
-  if [ -n "$(git status --porcelain)" ]; then
-    echo "warning: working tree is dirty; the dataset reflects HEAD ($SHA) only" >&2
-  fi
-fi
+SHA="$(git rev-parse HEAD)"
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 mkdir -p "$TMP/ds"
 
-# Stage the source tree. Prefer git archive (tracked files only); otherwise copy
-# the repo excluding heavy/generated directories.
-if [ -n "$SHA" ]; then
-  git archive HEAD | tar -x -C "$TMP/ds"
-else
-  echo "no .git; staging working tree directly" >&2
-  tar --exclude='./.git' --exclude='./.venv' --exclude='./artifacts' \
-      --exclude='./__pycache__' --exclude='./.pytest_cache' \
-      --exclude='./.mypy_cache' --exclude='./.ruff_cache' \
-      --exclude='.DS_Store' --exclude='*.pyc' -cf - . | tar -xf - -C "$TMP/ds"
-  # Deterministic digest over staged source + packaging files (macOS & Linux).
-  if command -v shasum >/dev/null 2>&1; then
-    HASH_CMD="shasum -a 256"
-  else
-    HASH_CMD="sha256sum"
-  fi
-  SHA="$(cd "$TMP/ds" && find . -type f \
-      ! -path './artifacts/*' ! -path './.venv/*' ! -name '.DS_Store' \
-      -print0 | sort -z | xargs -0 $HASH_CMD \
-      | $HASH_CMD | awk '{print $1}')"
-fi
-
-# Always ship README.md and LICENSE alongside the source (they may be untracked
-# or absent from a shallow archive).
-for f in README.md LICENSE LICENSE.md; do
-  if [ -f "$REPO_ROOT/$f" ] && [ ! -f "$TMP/ds/$f" ]; then
-    cp "$REPO_ROOT/$f" "$TMP/ds/$f"
-  fi
-done
+git archive "$SHA" src tests kaggle kaggle_smoke pyproject.toml README.md LICENSE \
+  | tar -x -C "$TMP/ds"
 
 cat > "$TMP/ds/dataset-metadata.json" <<EOF
 {"title": "${SRC_TITLE}", "id": "${SRC_DATASET}", "licenses": [{"name": "other"}]}
@@ -131,6 +100,7 @@ echo "downloading kernel output to $OUT_DIR"
 
 # Guard against the dataset-version race: the run must reflect the staged SHA.
 MANIFEST="$(find "$OUT_DIR" -path '*/benchmark*/manifest.json' | sort | head -1)"
+[[ -f "$MANIFEST" ]] || { echo "Missing benchmark manifest: $TERMINAL" >&2; exit 1; }
 if [ -n "$MANIFEST" ] && [ -f "$MANIFEST" ]; then
   RUN_SHA="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("git_sha",""))' "$MANIFEST")"
   if [ "$RUN_SHA" != "$SHA" ]; then

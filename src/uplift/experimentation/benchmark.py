@@ -553,9 +553,9 @@ def run_benchmark(
     card_write_epoch = now_epoch_ns()
 
     # ---- First and ONLY read of frozen test.parquet (strictly after freeze)
-    first_test_read_epoch = now_epoch_ns()
     t_test_load = time.time()
     X_te, W_te, y_te = _load_partition(data_dir / "test.parquet")
+    first_test_read_epoch = now_epoch_ns()  # Completion of the first read, not a second clock poll.
     if max_test is not None:
         X_te, W_te, y_te = _stratified_cap(X_te, W_te, y_te, max_test, seed=44)
     timings["load_test_seconds"] = time.time() - t_test_load
@@ -646,7 +646,7 @@ def run_benchmark(
                         asdict(b) for b in cal
                     ]
                     row["calibration_mean_gap"] = float(
-                        np.mean([b.calibration_gap for b in cal]) if cal else 0.0
+                        np.nanmean([b.calibration_gap for b in cal]) if cal else np.nan
                     )
                     row.update(_outcome_model_metrics(y_te, W_te, mu[0], mu[1]))
             test_rows.append(row)
@@ -841,7 +841,9 @@ def run_benchmark(
         "data_manifest": data_manifest,
         "v2": v2_artifacts.get("summary", {}),
     }
-    (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2, default=str) + "\n")
+    (out_dir / "metrics.json").write_text(
+        json.dumps(_jsonable(metrics), indent=2, default=str) + "\n"
+    )
     _write_report(
         out_dir,
         manifest,
@@ -881,7 +883,6 @@ def _run_v2_stage(
     ``metrics.json``/``report.md``. Sizes are reduced on smoke runs so the
     stage stays CPU-friendly.
     """
-    from sklearn.model_selection import StratifiedKFold
 
     from uplift.causal.dag import (
         collider_leakage_demo,
@@ -946,7 +947,7 @@ def _run_v2_stage(
     audit["covariate_balance"] = covariate_balance_audit(Xc, Wc)
     base_rate = float(np.mean(y_tr_f[W_tr == 0])) if np.any(W_tr == 0) else 0.05
     audit["allocation_efficiency"] = allocation_efficiency_curve(
-        treatment_ratios=(0.15, 0.5, 0.85),
+        treatment_ratios=tuple(np.linspace(0.05, 0.95, 19)),
         baseline_rate=base_rate,
         mde_absolute=0.01,
     )
@@ -1002,6 +1003,11 @@ def _run_v2_stage(
         audit["fdr_bh"] = benjamini_hochberg_fdr(pvals)
         audit["fdr_holm"] = holm_bonferroni(pvals)
 
+    for key, size in (("covariate_balance", len(yc)), ("cupac_lin", len(yc)),
+                      ("cuped", n_tr), ("permutation_ate", perm_cap), ("srm", n_tr)):
+        audit[key] = {**_jsonable(audit[key]), "n": size}
+    if "aa_placebo" in audit:
+        audit["aa_placebo"]["n"] = aa_cap
     (out_dir / "experimentation_audit.json").write_text(
         json.dumps(_jsonable(audit), indent=2, default=str) + "\n"
     )
@@ -1042,11 +1048,9 @@ def _run_v2_stage(
     dowhy_out["refutations"] = run_dowhy_refutations(
         Xd, Wd, yd, n_sims=10 if smoke else 25, seed=0,
     )
-    ab_dowhy = ABTestAnalyzer.analyze(Wd, yd)
-    ate = float(dowhy_out["refutations"].get("ate", ab_dowhy.absolute_lift))
-    real_se = float(ab_dowhy.se_diff) if ab_dowhy.se_diff > 0 else 1e-6
+    adjusted = dowhy_out["refutations"]
     dowhy_out["cinelli_hazlett"] = cinelli_hazlett_sensitivity(
-        ate=ate, se=real_se, df_resid=len(yd) - Xd.shape[1] - 2,
+        ate=adjusted["ate"], se=adjusted["se"], df_resid=adjusted["df_resid"],
     )
     (out_dir / "dowhy_refutation.json").write_text(
         json.dumps(_jsonable(dowhy_out), indent=2, default=str) + "\n"
@@ -1074,7 +1078,7 @@ def _run_v2_stage(
 
     # ---- Cost-sensitive policy frontier on REAL test CATE predictions ----
     policy_out: dict[str, Any] = {"protocol": PROTOCOL_V2}
-    cap_tr = min(len(y_tr), 8_000 if smoke else 50_000)
+    cap_tr = min(len(y_tr), 8_000 if smoke else 250_000)
     pidx = (
         rng.choice(len(y_tr), size=cap_tr, replace=False)
         if len(y_tr) > cap_tr
@@ -1084,7 +1088,7 @@ def _run_v2_stage(
     tau_by_model: dict[str, np.ndarray] = {}
     if tau_seed0:
         for mname, tau_arr in tau_seed0.items():
-            if mname not in ("random", "treat_none", "treat_all"):
+            if mname not in ("random", "treat_none", "treat_all", "outcome_only"):
                 tau_by_model[mname] = np.asarray(tau_arr, dtype=np.float64)
     if not tau_by_model or mu0_te is None or mu1_te is None:
         t_fallback = TLearner("logistic", random_state=0).fit(Xp, Wp, yp)
@@ -1093,39 +1097,31 @@ def _run_v2_stage(
         mu0_te = np.asarray(m0_f, dtype=np.float64)
         mu1_te = np.asarray(m1_f, dtype=np.float64)
 
-    # Cross-fitted outcome nuisance predictions on Xp for DRPolicyTree AIPW scores.
-    mu0_tr = np.zeros(len(yp), dtype=np.float64)
-    mu1_tr = np.zeros(len(yp), dtype=np.float64)
-    skf_p = StratifiedKFold(n_splits=3, shuffle=True, random_state=0)
-    strata_p = (Wp.astype(int) * 2 + (yp > 0.5).astype(int))
-    if np.min(np.bincount(strata_p)) < 3:
-        strata_p = Wp.astype(int)
-    for fold_i, (ftr, fva) in enumerate(skf_p.split(Xp, strata_p)):
-        m_fold = TLearner("logistic", random_state=fold_i).fit(
-            Xp[ftr], Wp[ftr], yp[ftr]
-        )
-        m0_va, m1_va = m_fold.predict_outcomes(Xp[fva])
-        mu0_tr[fva] = np.asarray(m0_va, dtype=np.float64)
-        mu1_tr[fva] = np.asarray(m1_va, dtype=np.float64)
-
-    first_tau = next(iter(tau_by_model.values()))
-    act = (first_tau > 0.0).astype(np.float64)
+    reference = "t_learner_logistic"
+    if reference not in tau_by_model:
+        reference = sorted(tau_by_model)[0]
+    act = (tau_by_model[reference] > 0.0).astype(np.float64)
     policy_out["aipw_reference"] = aipw_policy_value_with_se(
         y_te, W_te, act, mu0_te, mu1_te, propensity
     )
+    policy_out["aipw_reference"]["model"] = reference
+    policy_out["tree_train_n"] = cap_tr
     policy_out["frontier"] = cost_sensitive_policy_frontier(
         y_tr=yp, W_tr=Wp, X_tr=Xp,
         y_te=y_te, W_te=W_te, X_te=X_te,
         tau_by_model=tau_by_model,
-        mu0_tr=mu0_tr,
-        mu1_tr=mu1_tr,
         mu0_te=mu0_te, mu1_te=mu1_te,
         propensity=propensity,
     )
     dgp = generate_dgp1_sleeping_dogs(n=min(4000, cap_tr), seed=0)
-    policy_out["exact_regret"] = exact_policy_regret(
-        dgp.tau_true, (dgp.tau_true > 0.0).astype(np.float64), cost_ratio=0.0
+    split = int(0.7 * len(dgp.y))
+    fitted = TLearner("logistic", random_state=0).fit(
+        dgp.X[:split], dgp.W[:split], dgp.y[:split]
     )
+    policy_out["exact_regret"] = {
+        "model": "t_learner_logistic",
+        **exact_policy_regret(dgp.tau_true[split:], fitted.predict_uplift(dgp.X[split:]) > 0),
+    }
     (out_dir / "policy_frontier.json").write_text(
         json.dumps(_jsonable(policy_out), indent=2, default=str) + "\n"
     )
@@ -1181,12 +1177,9 @@ def _jsonable(obj: Any) -> Any:
 
 
 def _xgb_device() -> str:
-    try:
-        from uplift.models.xgboost import _cuda_available
+    from uplift.models.xgboost import DEFAULT_XGB_PARAMS
 
-        return "cuda" if _cuda_available() else "cpu"
-    except Exception:
-        return "unknown"
+    return str(DEFAULT_XGB_PARAMS.get("device", "cpu"))
 
 
 def _git_sha() -> str:
@@ -1334,6 +1327,17 @@ def _write_report(
             f"{_fmt(r.get('dr_policy_value_20'), '.5f')} |"
         )
 
+    if bootstrap and bootstrap.get("paired_diffs"):
+        lines += ["", f"## Paired Poisson Bootstrap Differences (Seed 0, "
+                  f"{bootstrap['resamples']} resamples)", "",
+                  "| Contrast | Mean | 95% CI | Crosses zero |", "|---|---:|---|---|"]
+        for contrasts in bootstrap["paired_diffs"].values():
+            for label, diff in contrasts.items():
+                lo, hi = diff["ci"]
+                spec = "+.2f" if label.endswith("_qini") else "+.6f"
+                lines.append(f"| {label} | {diff['mean']:{spec}} | [{lo:{spec}}, {hi:{spec}}] "
+                             f"| {diff['crosses_zero']} |")
+
     if seed_summary:
         lines += [
             "",
@@ -1401,10 +1405,7 @@ def _write_report(
                 "### Controlled Synthetic Causal Lab",
                 "",
                 f"- True ATE: {_fmt(est.get('true_ate'))}",
-                f"- RCT diff-in-means: {_fmt(est.get('rct_diff_in_means', {}).get('ate'))}",
-                f"- Naive observational (confounded): {_fmt(est.get('obs_naive', {}).get('ate'))}",
-                f"- Observational AIPW (adjusted): {_fmt(est.get('obs_aipw', {}).get('ate'))}",
-                "- Unobserved confounding AIPW: "
-                f"{_fmt(est.get('unobserved_confounding_aipw', {}).get('ate'))}",
             ]
+            for name, value in est["estimators"].items():
+                lines.append(f"- {name}: {_fmt(value['ate'])}")
     (out_dir / "report.md").write_text("\n".join(lines) + "\n")

@@ -34,17 +34,10 @@ def compute_uplift_calibration(
     W = np.asarray(treatment, dtype=int)
     tau = np.asarray(predicted_uplift, dtype=np.float64)
 
-    quantiles = np.linspace(0.0, 1.0, n_bins + 1)
-    bin_edges = np.quantile(tau, quantiles)
-
-    bin_edges[0] = -np.inf
-    bin_edges[-1] = np.inf
-
+    # Stable rank splits preserve counts even for discrete, tied scores.
     results: list[UpliftCalibrationBin] = []
-
-    for i in range(n_bins):
-        in_bin = (tau > bin_edges[i]) & (tau <= bin_edges[i + 1])
-        n_bin = int(np.sum(in_bin))
+    for i, in_bin in enumerate(np.array_split(np.argsort(tau, kind="stable"), n_bins)):
+        n_bin = len(in_bin)
         if n_bin == 0:
             continue
 
@@ -53,8 +46,8 @@ def compute_uplift_calibration(
         n_t = int(np.sum(W_b == 1))
         n_c = int(np.sum(W_b == 0))
 
-        p_t = float(np.mean(y_b[W_b == 1])) if n_t > 0 else 0.0
-        p_c = float(np.mean(y_b[W_b == 0])) if n_c > 0 else 0.0
+        p_t = float(np.mean(y_b[W_b == 1])) if n_t > 0 else float("nan")
+        p_c = float(np.mean(y_b[W_b == 0])) if n_c > 0 else float("nan")
         obs_lift = p_t - p_c
 
         pred_mean = float(np.mean(tau[in_bin]))

@@ -182,8 +182,6 @@ def cost_sensitive_policy_frontier(
     W_te: np.ndarray,
     X_te: np.ndarray,
     tau_by_model: dict[str, np.ndarray],
-    mu0_tr: np.ndarray,
-    mu1_tr: np.ndarray,
     mu0_te: np.ndarray,
     mu1_te: np.ndarray,
     propensity: np.ndarray | float,

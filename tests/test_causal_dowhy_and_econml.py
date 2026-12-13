@@ -69,7 +69,8 @@ def test_collider_leakage_demo_biases_ate() -> None:
     res = collider_leakage_demo(df, seed=0)
     assert "ate_clean_backdoor" in res and "ate_biased_with_colliders" in res
     # Conditioning on colliders should move the estimate away from clean.
-    assert res["abs_collider_bias"] >= 0.0
+    assert res["abs_collider_bias"] > 0.05
+    assert res["collider_bias"] == pytest.approx(res["theoretical_asymptotic_bias"], abs=0.05)
 
 
 def test_dowhy_refutations_run() -> None:
