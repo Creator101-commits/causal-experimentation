@@ -8,7 +8,7 @@ This project runs on **13.98 million** real ad-test rows from Criteo plus simula
 
 ## Benchmarks
 
-Run on Kaggle CPU (`69df3c465d2f`). [Full report](results/report.md) | [Analysis plan](results/analysis_plan.json) | [Manifest](results/manifest.json)
+Run on Kaggle CPU. [Full report](results/report.md) | [Analysis plan](results/analysis_plan.json) | [Manifest](results/manifest.json)
 
 - **Overall ad lift:** +0.115 percentage points on all 13,979,592 rows.
 - **Adjusting for group differences:** On 8,387,755 training rows, adjusting for starting user features shifts the lift from +0.115 pp to +0.092 pp because the two groups were not perfectly balanced (`f3` difference -0.0518, `f6` p = 2.95e-6).
