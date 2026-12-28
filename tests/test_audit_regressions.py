@@ -47,11 +47,19 @@ def test_policy_cli_observational(tmp_path: Path) -> None:
     assert json.loads(path.read_text())["frontier"]["frontier"]
 
 
-def test_artifact_chain() -> None:
+def test_artifact_chain(monkeypatch: pytest.MonkeyPatch) -> None:
+    from uplift.models.xgboost import DEFAULT_XGB_PARAMS
+
     root = Path(__file__).resolve().parents[1] / "results"
     data = json.loads((root / "data-manifest.json").read_text())
     plan = json.loads((root / "analysis_plan.json").read_text())
-    assert hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest() == (
-        plan["data_manifest_sha256"]
+    assert (
+        hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+        == (plan["data_manifest_sha256"])
     )
+    assert "device" not in DEFAULT_XGB_PARAMS
+    assert _xgb_device() == "cpu"
+    monkeypatch.setitem(DEFAULT_XGB_PARAMS, "device", "cuda")
+    assert _xgb_device() == "cuda"
+    monkeypatch.delitem(DEFAULT_XGB_PARAMS, "device", raising=False)
     assert _xgb_device() == "cpu"

@@ -1,6 +1,6 @@
 # Uplift Benchmark Report
 
-- git_sha: `5968cef3352cb08e1ee1da2d3627d5cc50f4b66a`
+- git_sha: `69df3c465d2f2610c6a6b33070c4eb885b0ecdaf`
 - protocol: `causal-platform-v2`
 - ordering_ok: `True`
 - known_propensity: `0.8500`
@@ -145,7 +145,7 @@
 
 ### Semi-synthetic CATE recovery (strictly out-of-sample)
 
-- dgp1_sleeping_dogs: best OOS PEHE 0.0048 (CausalForestDML)
+- dgp1_sleeping_dogs: best OOS PEHE 0.0049 (CausalForestDML)
 - dgp2_confounded: best OOS PEHE 0.0039 (CausalForestDML)
 - dgp3_sparse_cate: best OOS PEHE 0.0052 (S)
 

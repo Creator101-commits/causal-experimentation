@@ -85,7 +85,7 @@ echo "pushing kernel $KERNEL_ID from $PUSH_DIR"
 
 # Poll kernel status until a terminal state; bounded by the loop count.
 TERMINAL=""
-for _ in $(seq 1 240); do
+for _ in $(seq 1 1440); do
   STATUS="$("$KAGGLE_BIN" kernels status "$KERNEL_ID" 2>&1 || echo "status-poll-error")"
   echo "kernel status: $STATUS"
   case "$STATUS" in
@@ -94,6 +94,7 @@ for _ in $(seq 1 240); do
   sleep 30
 done
 
+[[ -n "$TERMINAL" ]] || { echo "Polling timed out; check $KERNEL_ID" >&2; exit 1; }
 mkdir -p "$OUT_DIR"
 echo "downloading kernel output to $OUT_DIR"
 "$KAGGLE_BIN" kernels output "$KERNEL_ID" -p "$OUT_DIR"

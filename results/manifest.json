@@ -1,24 +1,24 @@
 {
-  "git_sha": "5968cef3352cb08e1ee1da2d3627d5cc50f4b66a",
+  "git_sha": "69df3c465d2f2610c6a6b33070c4eb885b0ecdaf",
   "protocol": "causal-platform-v2",
   "protocol_version": "uplift-benchmark-v1",
   "analysis_plan_sha256": "ca7c65ab2a202eaed360860abfbf6f7b59e614178c797e96505f44f12e2b6af1",
-  "card_write_epoch": 1796830488026851910,
-  "first_test_read_epoch": 1796830488026852785,
+  "card_write_epoch": 1797184846608247275,
+  "first_test_read_epoch": 1797184846977421815,
   "ordering_ok": true,
   "known_propensity": 0.8500001490267658,
   "srm_expected_ratio": 0.85,
   "timings": {
-    "load_train_val_seconds": 1.6496555805206299,
-    "validation_seconds": 1820.872836112976,
-    "load_test_seconds": 0.34348154067993164,
-    "load_seconds": 1.9931371212005615,
-    "ab_report_seconds": 0.6222214698791504,
-    "test_eval_seconds": 4779.980623960495,
-    "bootstrap_seconds": 2465.5243225097656,
-    "v2_seconds": 147.98209691047668
+    "load_train_val_seconds": 1.5804426670074463,
+    "validation_seconds": 1630.667160987854,
+    "load_test_seconds": 0.36917567253112793,
+    "load_seconds": 1.9496183395385742,
+    "ab_report_seconds": 0.7396166324615479,
+    "test_eval_seconds": 4498.650426864624,
+    "bootstrap_seconds": 3001.258870601654,
+    "v2_seconds": 163.3150908946991
   },
-  "total_seconds": 9453.862149000168,
+  "total_seconds": 9547.522197723389,
   "v2": true,
   "v2_fit_rows": {
     "x_learner": 500000,
@@ -32,5 +32,5 @@
     "validation": 2795919,
     "test": 2795918
   },
-  "xgboost_device": "cuda"
+  "xgboost_device": "cpu"
 }
